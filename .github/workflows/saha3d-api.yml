@@ -1,0 +1,26 @@
+name: Saha 3D API yoklama
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  yokla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Uç noktaları yokla
+        run: bash tools/api_probe.sh 2>&1 | tee api_log.txt; mkdir -p api_sonuc; mv api_log.txt api_sonuc/
+      - name: Sonucu saha3d-api dalına koy
+        if: always()
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p api_sonuc && cd api_sonuc
+          git init -q -b saha3d-api
+          git add -A
+          git -c user.name="github-actions" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "api ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" saha3d-api
