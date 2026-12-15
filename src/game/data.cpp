@@ -61,7 +61,8 @@ static int leaguePriority(const std::string& country, const std::string& name) {
 // Gençlik, kadın, yedek, hazırlık vb. ligleri takım seçiminden çıkar
 static bool minorLeague(const std::string& n) {
     static const char* bad[] = {"U17", "U18", "U19", "U20", "U21", "U22", "U23", "Women", "Youth", "Reserve", "Summer", "Premier League 2",
-                                "Friendl", "Junior", "Amateur", "Futsal", "Beach", "eSoccer", "Esports", "Virtual", "Play-off", "Playoff"};
+                                "Friendl", "Junior", "Amateur", "Futsal", "Beach", "eSoccer", "Esports", "Virtual", "Play-off", "Playoff",
+                                "Frauen", "Femin", "Femen", "Kvinn", "Dames", "NWSL", "Liga F", "Premier League Cup"};
     for (const char* b : bad) if (n.find(b) != std::string::npos) return true;
     return false;
 }

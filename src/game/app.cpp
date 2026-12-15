@@ -79,6 +79,10 @@ bool App::teamReady(int side) { return teamFor(side) != nullptr; }
 
 void App::prepareTeamColors(TeamInfo& t, int64_t id) {
     vec3 a, b;
+    if (id && knownKit(t)) {   // tanınan kulüp: gerçek forma renkleri
+        if (t.gkCol.x < 0) t.gkCol = vec3(0.2f, 0.85f, 0.4f);
+        return;
+    }
     if (id && data.logoColors(id, a, b)) {
         t.colA = a; t.colB = b;
     } else if (id) {

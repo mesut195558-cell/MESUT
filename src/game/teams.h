@@ -6,6 +6,8 @@
 void derivePlayer(PlayerInfo& p, uint32_t seed);
 // Takım renklerinden forma; oyuncuların ten/saç/numara görünümü
 void applyKits(TeamInfo& t, bool away, const TeamInfo* opponent);
+// Bilinen kulüplerin gerçek forma renkleri ve deseni (ad eşleşirse true)
+bool knownKit(TeamInfo& t);
 // Çevrimdışı örnek takımlar (kurgusal)
 std::vector<TeamInfo> builtinTeams();
 // Kadroyu formasyona göre ilk 11 + yedek olarak sırala

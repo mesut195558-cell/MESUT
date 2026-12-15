@@ -192,3 +192,35 @@ std::vector<TeamInfo> builtinTeams() {
     }
     return out;
 }
+
+// ---------------- Bilinen formalar ----------------
+// desen: 0 düz, 1 dikey çubuk, 2 yatay çubuk, 3 yarım, 4 kuşak. Ad tam eşleşme ya da "*" ile başlıyorsa içerir.
+bool knownKit(TeamInfo& t) {
+    struct K { const char* n; vec3 a, b; int st; vec3 aa, ab; };
+    const vec3 W{0.97f, 0.97f, 0.97f}, BK{0.08f, 0.08f, 0.09f}, NV{0.06f, 0.1f, 0.3f}, RD{0.78f, 0.06f, 0.1f}, YL{0.98f, 0.82f, 0.08f},
+               GR{0.08f, 0.5f, 0.24f}, OR{0.95f, 0.45f, 0.08f}, BL{0.08f, 0.28f, 0.72f}, SKY{0.45f, 0.7f, 0.93f}, CL{0.45f, 0.06f, 0.16f};
+    static const K kits[] = {
+        {"Galatasaray", YL, RD, 3, W, RD}, {"Fenerbahçe", NV, YL, 1, W, NV}, {"Beşiktaş", BK, W, 1, W, BK}, {"Trabzonspor", CL, SKY, 1, W, CL},
+        {"*Başakşehir", OR, NV, 0, NV, OR}, {"Göztepe", YL, RD, 1, RD, YL}, {"Samsunspor", RD, W, 0, W, RD}, {"Kasımpaşa", NV, W, 0, W, NV},
+        {"*Rizespor", GR, BL, 1, W, GR}, {"Konyaspor", GR, W, 0, W, GR}, {"Alanyaspor", OR, GR, 1, W, OR}, {"Kocaelispor", GR, BK, 1, W, GR},
+        {"Gaziantep FK", RD, BK, 1, W, RD}, {"Eyüpspor", {0.4f, 0.15f, 0.55f}, YL, 0, W, {0.4f, 0.15f, 0.55f}}, {"Antalyaspor", RD, W, 1, W, RD},
+        {"Kayserispor", YL, RD, 0, RD, YL}, {"*Gençlerbirliği", RD, BK, 3, W, RD}, {"Çorum FK", RD, BK, 1, W, RD}, {"*Erzurumspor", BL, W, 0, W, BL},
+        {"Amed", GR, RD, 1, W, GR}, {"Sivasspor", RD, W, 0, W, RD}, {"Hatayspor", CL, W, 0, W, CL},
+        {"Real Madrid", W, {0.85f, 0.72f, 0.35f}, 0, NV, W}, {"Barcelona", CL, {0.05f, 0.2f, 0.55f}, 1, YL, CL}, {"*Atletico Madrid", RD, W, 1, NV, RD},
+        {"*Atlético Madrid", RD, W, 1, NV, RD}, {"Manchester United", RD, W, 0, W, RD}, {"Manchester City", SKY, W, 0, NV, SKY}, {"Liverpool", RD, RD, 0, W, RD},
+        {"Arsenal", RD, W, 0, YL, NV}, {"Chelsea", BL, BL, 0, W, BL}, {"*Tottenham", W, NV, 0, NV, W}, {"*Newcastle", BK, W, 1, W, BK},
+        {"Bayern München", RD, W, 0, W, RD}, {"Bayern Munich", RD, W, 0, W, RD}, {"Borussia Dortmund", YL, BK, 0, BK, YL}, {"Juventus", BK, W, 1, YL, BK},
+        {"Inter", BL, BK, 1, W, BL}, {"AC Milan", RD, BK, 1, W, RD}, {"Milan", RD, BK, 1, W, RD}, {"Napoli", SKY, W, 0, W, SKY},
+        {"*Paris Saint", NV, RD, 0, W, NV}, {"Benfica", RD, W, 0, W, RD}, {"*Porto", BL, W, 1, W, BL}, {"*Sporting CP", GR, W, 2, W, GR},
+        {"Celtic", GR, W, 2, W, GR}, {"Rangers", BL, W, 0, W, BL}, {"*Ajax", W, RD, 0, NV, W},
+    };
+    for (auto& k : kits) {
+        bool part = k.n[0] == '*';
+        const char* n = part ? k.n + 1 : k.n;
+        if (part ? t.name.find(n) == std::string::npos : t.name != n) continue;
+        t.colA = k.a; t.colB = k.b; t.style = k.st; t.awayA = k.aa; t.awayB = k.ab;
+        return true;
+    }
+    return false;
+}
+
