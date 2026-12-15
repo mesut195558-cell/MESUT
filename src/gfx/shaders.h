@@ -50,18 +50,9 @@ float lcov(float d, float fw){ float w=0.06; float we=max(w,fw*0.8); return (1.0
 float segV(vec2 p, float x, float L){ return length(vec2(abs(p.x-x), max(abs(p.y)-L,0.0))); }   // x=sabit çizgi
 float segH(vec2 p, float z, float x0, float x1){ return length(vec2(max(max(x0-abs(p.x), abs(p.x)-x1),0.0), abs(abs(p.y)-z))); } // z=sabit (|x| aralığı)
 float circ(vec2 p, vec2 c, float R, vec2 dx, vec2 dy, out float fr){ vec2 n=normalize(p-c+vec2(1e-5)); fr=length(vec2(dot(dx,n),dot(dy,n))); return abs(length(p-c)-R); }
-float markings(vec2 p, vec2 dx, vec2 dy){
+float markings(vec2 p){
+  vec2 dx=dFdx(p), dy=dFdy(p);
   float fx=length(vec2(dx.x,dy.x)), fz=length(vec2(dx.y,dy.y));
-  vec2 a=abs(p);
-  if(a.x>53.2||a.y>34.8) return 0.0;
-  // kaba eleme: hiçbir çizgiye yakın olmayan pikseller (çoğunluk) hesabı atlar
-  float mg=0.5+3.0*max(fx,fz);
-  float nx=min(min(abs(a.x-52.5),a.x),min(abs(a.x-36.0),abs(a.x-47.0)));
-  float nz=min(min(abs(a.y-34.0),abs(a.y-20.16)),abs(a.y-9.16));
-  float r0=length(p), r1=length(vec2(a.x,p.y)-vec2(41.5,0.0));
-  float nc=min(abs(r0-9.15),abs(r1-9.15));
-  float nk=abs(length(a-vec2(52.5,34.0))-1.0);
-  if(min(min(nx,nz),min(min(nc,nk),min(r0,r1)))>mg) return 0.0;
   float sx = p.x>0.0 ? 1.0 : -1.0;
   vec2 q=vec2(abs(p.x),p.y);
   float dv=min(min(segV(q,52.5,34.0), segV(p,0.0,34.0)), min(segV(q,36.0,20.16), segV(q,47.0,9.16)));
@@ -96,8 +87,7 @@ void main(){
   float outer=clamp(step(57.6,a.x)+step(38.9,a.y),0.0,1.0);
   vec3 rough=alb*vec3(0.78,0.86,0.80);
   alb=mix(alb,rough,clamp(outer,0.0,1.0));
-  vec2 dpx=dFdx(p), dpy=dFdy(p);
-  float line=markings(p,dpx,dpy);
+  float line=markings(p);
   vec3 paint=vec3(0.80,0.82,0.80)*(0.82+0.5*g1.g);
   alb=mix(alb,paint,line*0.95*(1.0-outer));
   // aydınlatma
