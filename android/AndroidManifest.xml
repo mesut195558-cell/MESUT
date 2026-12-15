@@ -22,7 +22,7 @@
         android:exported="true"
         android:screenOrientation="sensorLandscape"
         android:launchMode="singleTask"
-        android:resizeableActivity="false"
+        android:resizeableActivity="true"
         android:configChanges="orientation|keyboardHidden|keyboard|screenSize|screenLayout|smallestScreenSize|uiMode|navigation|density">
       <meta-data android:name="android.app.lib_name" android:value="main"/>
       <intent-filter>
