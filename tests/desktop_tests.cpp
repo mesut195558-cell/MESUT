@@ -302,7 +302,7 @@ static void watchFlow(Offscreen* (*makeOff)(int, int), const std::string& outDir
     auto shot = [&](const char* n) { offSave(off, outDir + "/watch_" + n + ".png"); LOGI("ekran: %s", n); };
     auto tap = [&](float x, float y) { app.pointer(1, 0, x, y); run(0.05f); app.pointer(1, 2, x, y); run(0.05f); };
     run(0.5f);
-    tap(30 * u + 130 * u, 168 * u + 18 * u); run(0.4f);
+    tap(30 * u + 130 * u, 160 * u + 16 * u); run(0.4f);
     float x0 = 22 * u, x1 = W - 22 * u;
     tap(x0 + 104 * u + 75 * u, 320 * u + 14 * u); run(0.4f); shot("secim");
     tap(x1 - 250 * u + 120 * u, H - 72 * u + 25 * u); run(1.0f);
@@ -338,7 +338,7 @@ static void gestureFlow(Offscreen* (*makeOff)(int, int), const std::string& outD
         app.pointer(id, 2, b.x, b.y); run(0.05f);
     };
     run(0.5f);
-    tap(30 * u + 130 * u, 168 * u + 18 * u); run(0.4f);
+    tap(30 * u + 130 * u, 160 * u + 16 * u); run(0.4f);
     float x1 = W - 22 * u;
     tap(x1 - 250 * u + 120 * u, H - 72 * u + 25 * u); run(1.0f);
     tap(W * 0.5f, H * 0.5f); run(0.6f);
@@ -434,7 +434,7 @@ static void introFlow(Offscreen* (*makeOff)(int, int), const std::string& outDir
     auto tap = [&](float x, float y) { app.pointer(1, 0, x, y); run(0.05f); app.pointer(1, 2, x, y); run(0.05f); };
     auto shot = [&](const char* n) { offSave(off, outDir + "/intro_" + n + ".png"); LOGI("ekran: %s", n); };
     run(0.5f);
-    tap(30 * u + 130 * u, 168 * u + 18 * u); run(0.4f);
+    tap(30 * u + 130 * u, 160 * u + 16 * u); run(0.4f);
     float x1 = W - 22 * u;
     tap(x1 - 250 * u + 120 * u, H - 72 * u + 25 * u); run(1.0f);
     tap(W * 0.5f, H * 0.5f);   // ön ekran -> maç
@@ -455,6 +455,64 @@ static void introFlow(Offscreen* (*makeOff)(int, int), const std::string& outDir
     shot("4_mac_sonu");
 }
 
+
+// Bülten: gerçek maç listesi, maç seçimi, oyna / izle, gerçek sonuçla karşılaştırma
+static void bultenFlow(Offscreen* (*makeOff)(int, int), const std::string& outDir) {
+    std::remove("/tmp/saha_store/settings.json");
+    int W = 1356, H = 610;
+    Offscreen* off = makeOff(W, H);
+    App app;
+    if (!app.init()) return;
+    app.resize(W, H);
+    double t = 1.0;
+    float u = H / 400.0f;
+    auto run = [&](float sec) { int n = (int)(sec * 60); for (int i = 0; i < n; i++) { t += 1.0 / 60; offBind(off); app.frame(t); } };
+    auto tap = [&](float x, float y) { app.pointer(1, 0, x, y); run(0.05f); app.pointer(1, 2, x, y); run(0.05f); };
+    auto shot = [&](const char* n) { offSave(off, outDir + "/bulten_" + n + ".png"); LOGI("ekran: %s", n); };
+    run(0.6f);
+    tap(30 * u + 100 * u, 160 * u + 38 * u + 16 * u);   // menü: BÜLTEN
+    LOGI("menüden sonra ekran %d (SC_BULTEN=%d)", (int)app.debugScreen(), (int)SC_BULTEN);
+    app.debugBulten("2026-12-15");
+    run(1.0f);
+    shot("liste");
+    tap(W * 0.5f, 84 * u + 24 * u + 2 * 30 * u + 15 * u);   // 3. maç satırı
+    run(0.4f);
+    shot("detay");
+    // izle (simülasyon)
+    app.debugBultenPick(9903, 2);
+    run(1.5f);
+    LOGI("izle: ekran %d, maç %s", (int)app.debugScreen(), app.debugMatch() ? "var" : "yok");
+    Match* m = app.debugMatch();
+    if (m) {
+        LOGI("izle: kullanıcı takımı %d, ev %s, deplasman %s", m->userTeam, m->teams[0]->name.c_str(), m->teams[1]->name.c_str());
+        tap(W * 0.5f, H * 0.5f); run(0.5f);
+        app.debugFastForward(1300); run(0.3f);
+        if (m->half == 2 && app.debugScreen() == SC_MATCH) { m->phase = PH_PLAY; m->gameSec = 5400 + m->addedTime + 1; }
+        LOGI("izle: devre %d, skor %d-%d, ekran %d", m->half, m->score[0], m->score[1], (int)app.debugScreen());
+        run(3.5f);
+        shot("izle_sonu");
+    }
+    // bitmiş gerçek maçı oyna
+    app.debugBulten("2026-12-15"); run(0.5f);
+    app.debugBultenPick(9901, 0);
+    run(1.5f);
+    m = app.debugMatch();
+    LOGI("oyna: maç %s, kullanıcı takımı %d", m ? "var" : "yok", m ? m->userTeam : -9);
+    if (m) {
+        tap(W * 0.5f, H * 0.5f); run(0.3f);
+        m->phase = PH_PLAY; m->phaseT = 0;
+        m->half = 2; m->gameSec = 5400 + m->addedTime + 1; run(3.5f);
+        shot("oyna_sonu");
+        LOGI("oyna: ekran %d (SC_FULLTIME=%d)", (int)app.debugScreen(), (int)SC_FULLTIME);
+    }
+    // verisi olmayan takımlar: hata mesajı
+    app.debugBulten("2026-12-15"); run(0.5f);
+    app.debugBultenPick(9905, 0);
+    run(3.0f);
+    shot("hata");
+    LOGI("hata: ekran %d, maç %s", (int)app.debugScreen(), app.debugMatch() ? "var" : "yok");
+}
+
 // Uçtan uca arayüz akışı: menü -> takım seçimi (sahte SStats) -> maç öncesi -> maç -> duraklat -> devre -> maç sonu
 static void uiFlow(Offscreen* (*makeOff)(int, int), const std::string& outDir) {
     int W = 1356, H = 610;
@@ -468,7 +526,7 @@ static void uiFlow(Offscreen* (*makeOff)(int, int), const std::string& outDir) {
     auto shot = [&](const char* n) { offSave(off, outDir + "/ui_" + n + ".png"); LOGI("ekran: %s", n); };
     auto tap = [&](float x, float y) { app.pointer(1, 0, x, y); run(0.05f); app.pointer(1, 2, x, y); run(0.05f); };
     run(1.6f); shot("menu");
-    tap(30 * u + 130 * u, 168 * u + 18 * u); run(0.8f); shot("select");
+    tap(30 * u + 130 * u, 160 * u + 16 * u); run(0.8f); shot("select");
     float x0 = 22 * u, x1 = W - 22 * u, cw = (x1 - x0 - 60 * u) * 0.5f;
     tap(x0 + cw - 150 * u + 64 * u, 62 * u + 168 * u - 46 * u + 15 * u); run(0.5f);
     tap(18 * u + 100 * u, 50 * u + 30 * u + 14 * u); run(1.0f); shot("picker");
@@ -496,7 +554,7 @@ static void camFlow(Offscreen* (*makeOff)(int, int), const std::string& outDir) 
     auto run = [&](float sec) { int n = (int)(sec * 60); for (int i = 0; i < n; i++) { t += 1.0 / 60; offBind(off); app.frame(t); } };
     auto tap = [&](float x, float y) { app.pointer(1, 0, x, y); run(0.05f); app.pointer(1, 2, x, y); run(0.05f); };
     run(0.5f);
-    tap(30 * u + 130 * u, 168 * u + 18 * u); run(0.4f);
+    tap(30 * u + 130 * u, 160 * u + 16 * u); run(0.4f);
     float x1 = W - 22 * u;
     tap(x1 - 250 * u + 120 * u, H - 72 * u + 25 * u); run(1.0f);
     tap(W * 0.5f, H * 0.5f); run(1.0f);
@@ -525,7 +583,7 @@ static void uiFlow2(Offscreen* (*makeOff)(int, int), const std::string& outDir) 
     auto shot = [&](const char* n) { offSave(off, outDir + "/ui2_" + n + ".png"); LOGI("ekran: %s (ekran durumu %d)", n, (int)app.debugScreen()); };
     auto tap = [&](float x, float y) { app.pointer(1, 0, x, y); run(0.05f); app.pointer(1, 2, x, y); run(0.05f); };
     run(0.5f);
-    tap(30 * u + 130 * u, 168 * u + 18 * u); run(0.4f);           // hızlı maç
+    tap(30 * u + 130 * u, 160 * u + 16 * u); run(0.4f);           // hızlı maç
     float x1 = W - 22 * u;
     tap(x1 - 250 * u + 120 * u, H - 72 * u + 25 * u); run(1.0f);  // maça başla
     tap(W * 0.5f, H * 0.5f); run(1.0f);                            // girişi geç
@@ -552,7 +610,7 @@ static void uiFlow2(Offscreen* (*makeOff)(int, int), const std::string& outDir) 
     for (int i = 0; i < 60 && app.debugScreen() == SC_MATCH; i++) { app.debugFastForward(1.0f); run(0.05f); }
     run(2.5f); shot("fulltime");
     tap(W * 0.5f + 10 * u + 100 * u, H - 58 * u + 20 * u); run(1.0f);  // ana menü
-    tap(30 * u + 130 * u, 168 * u + 44 * u + 18 * u); run(2.0f);       // antrenman
+    tap(30 * u + 130 * u, 160 * u + 2 * 38 * u + 16 * u); run(2.0f);   // antrenman (menüde 3. sıra)
     app.debugFastForward(3); run(1.0f); shot("training");
 }
 
@@ -566,6 +624,7 @@ int runDesktopTests(int argc, char** argv, Offscreen* (*makeOff)(int, int)) {
     if (cmd == "ui") uiFlow(makeOff, out);
     if (cmd == "modes") modesFlow(makeOff, out);
     if (cmd == "intro") introFlow(makeOff, out);
+    if (cmd == "bulten") bultenFlow(makeOff, out);
     if (cmd == "gesture") gestureFlow(makeOff, out);
     if (cmd == "watch") watchFlow(makeOff, out);
     if (cmd == "pass") { passTest(false); passTest(true); }

@@ -3,11 +3,15 @@
 Telefon için yazılmış, tarayıcı veya WebView kullanmayan yerel bir futbol oyunu. Kendi motoru var:
 C++17, OpenGL ES 3.0, Android NativeActivity (Java kodu yok), AAudio ses, JNI üzerinden HTTPS.
 
-## Durum (kilometre taşı 2 — sürüm 1.4)
+## Durum (kilometre taşı 2 — sürüm 1.5)
 
 Çalışan ve masaüstü test aracında denenmiş olanlar:
 
-- 11'e 11 Hızlı Maç, Antrenman, **Turnuva** ve **Kariyer** modları
+- 11'e 11 Hızlı Maç, **Bülten**, Antrenman, **Turnuva** ve **Kariyer** modları
+- Bülten: SStats'taki günün gerçek maçları (dün, bugün, yarın, iki gün sonra), lige göre gruplu,
+  saat / canlı dakika / skor ve 1-X-2 oranlarıyla; Oynanacak / Canlı / Biten süzgeci, 5 dakikada bir
+  tazelenir (gençlik ve kadın ligleri hariç). Maça dokun: ev sahibini ya da deplasmanı oyna veya
+  simülasyon olarak izle. Maç sonunda gerçek sonuçla karşılaştırma gösterilir.
 - Turnuva: seçilen ligden 8 takımlı eleme kupası (çeyrek final, yarı final, final; beraberlikte penaltı).
   Maçı oynayabilir ya da simüle edebilirsin; diğer maçlar takım güçlerine göre simüle edilir.
 - Kariyer: takımınla tam lig sezonu (en çok 20 takım, iç saha + deplasman), puan tablosu, şampiyonluk,

@@ -452,6 +452,7 @@ void App::frame(double now) {
     case SC_SETTINGS: drawSettings(); break;
     case SC_SQUAD: drawSquad(); break;
     case SC_COMP: drawComp(); break;
+    case SC_BULTEN: drawBulten(); break;
     case SC_PREMATCH: drawPrematch(); break;
     case SC_MATCH: drawMatchHUD(); if (!replaying && !inIntro()) drawControls(); break;
     case SC_HALFTIME: drawStats(false); break;
@@ -488,6 +489,7 @@ static void introCamera(const Match& m, Camera& c, float aspect) {
     c.update(aspect);
 }
 
+static std::string weekOf(const std::string& round);
 void App::drawIntro() {
     float u = ui.u;
     Match& m = *match;
@@ -508,7 +510,8 @@ void App::drawIntro() {
         ui.text(1, s == 0 ? bx + 72 * u : bx + bw - 72 * u, by + 16 * u, 26 * u, upperTR(tm->name), withA(TXT, a), s == 0 ? AL_LEFT : AL_RIGHT, bw * 0.5f - 110 * u);
     }
     ui.text(1, W * 0.5f, by + 18 * u, 22 * u, "–", withA(ACC, a), AL_CENTER);
-    std::string tag = compMatch && comp.active() ? (comp.type == 1 ? std::string("KUPA • ") + comp.roundName() : strf("LİG • %d. HAFTA", comp.round + 1)) : std::string("HAZIRLIK MAÇI");
+    std::string tag = compMatch && comp.active() ? (comp.type == 1 ? std::string("KUPA • ") + comp.roundName() : strf("LİG • %d. HAFTA", comp.round + 1))
+                    : bultenMatch ? upperTR(bGame.league) + (bGame.round.empty() ? std::string() : "  •  " + weekOf(bGame.round)) : std::string("HAZIRLIK MAÇI");
     ui.text(0, W * 0.5f, by + 46 * u, 11 * u, tag, withA(MUT, a), AL_CENTER);
     ui.text(0, W - std::max(14 * u, insetR + 8 * u), 14 * u, 12 * u, "Atlamak için dokun ›", withA(TXT, 0.8f), AL_RIGHT);
 }
@@ -689,21 +692,24 @@ void App::drawMenu() {
     ui.para(Rect(x0, 128 * u, 210 * u * tIn, 5 * u), 1.6f * u, ACC);
     ui.text(0, x0, 138 * u, 14 * u, "GECE MAÇI  •  11'E 11  •  STADYUM IŞIKLARI ALTINDA", withA(MUT, tIn));
     struct Item { const char* l; const char* sub; bool en; };
-    Item items[5] = {{"HIZLI MAÇ", "Takımını seç, hemen sahaya çık", true}, {"ANTRENMAN", "Şut ve çalım çalış", true},
-                     {"TURNUVA", "8 takımlı eleme kupası", true}, {"KARİYER", "Takımınla bir lig sezonu", true}, {"AYARLAR", "Kamera, ses, kontroller", true}};
-    for (int i = 0; i < 5; i++) {
+    Item items[6] = {{"HIZLI MAÇ", "Takımını seç, hemen sahaya çık", true}, {"BÜLTEN", "Günün gerçek maçlarını oyna ya da izle", true},
+                     {"ANTRENMAN", "Şut ve çalım çalış", true}, {"TURNUVA", "8 takımlı eleme kupası", true},
+                     {"KARİYER", "Takımınla bir lig sezonu", true}, {"AYARLAR", "Kamera, ses, kontroller", true}};
+    for (int i = 0; i < 6; i++) {
         float d = smooth01((screenT - 0.15f - i * 0.07f) / 0.35f);
-        Rect rc(x0 - (1 - d) * 80 * u, 168 * u + i * 44 * u, 260 * u, 36 * u);
+        Rect rc(x0 - (1 - d) * 80 * u, 160 * u + i * 38 * u, 260 * u, 32 * u);
         bool hov = items[i].en && ui.hovered(rc);
         ui.para(rc, 10 * u, hov ? ACC : (items[i].en ? withA(INK2, 0.95f * d) : withA(INK2, 0.5f * d)));
-        ui.text(1, rc.x + 16 * u, rc.y + 3 * u, 25 * u, items[i].l, hov ? INK : (items[i].en ? withA(TXT, d) : withA(MUT, 0.6f * d)));
-        ui.text(0, rc.x + rc.w + 14 * u, rc.y + 11 * u, 12 * u, items[i].sub, withA(items[i].en ? MUT : GOLD, d * 0.9f));
+        ui.text(1, rc.x + 16 * u, rc.y + 3 * u, 23 * u, items[i].l, hov ? INK : (items[i].en ? withA(TXT, d) : withA(MUT, 0.6f * d)));
+        ui.text(0, rc.x + rc.w + 14 * u, rc.y + 10 * u, 12 * u, items[i].sub, withA(items[i].en ? MUT : GOLD, d * 0.9f));
         if (items[i].en && ui.clicked(rc)) {
+            bultenMatch = false;
             if (i == 0) goTo(SC_SELECT);
-            if (i == 1) startMatch(true);
-            if (i == 2) { if (!loadComp(1)) startComp(1); goTo(SC_COMP); }
-            if (i == 3) { if (!loadComp(2)) startComp(2); goTo(SC_COMP); }
-            if (i == 4) goTo(SC_SETTINGS);
+            if (i == 1) { bSelId = 0; bPlayMode = -1; bMsg.clear(); goTo(SC_BULTEN); }
+            if (i == 2) startMatch(true);
+            if (i == 3) { if (!loadComp(1)) startComp(1); goTo(SC_COMP); }
+            if (i == 4) { if (!loadComp(2)) startComp(2); goTo(SC_COMP); }
+            if (i == 5) goTo(SC_SETTINGS);
         }
     }
     // veri durumu
@@ -1017,7 +1023,7 @@ void App::drawMatchHUD() {
         if (button(Rect(W * 0.5f - bw * 0.5f, 232 * u, bw, 34 * u), set.sound ? "SES: AÇIK" : "SES: KAPALI")) {
             set.sound = !set.sound; audio.enabled = set.sound; if (!set.sound) audio.stopAll(); saveSettings();
         }
-        if (button(Rect(W * 0.5f - bw * 0.5f, 290 * u, bw, 34 * u), "MAÇTAN ÇIK")) { paused = false; match.reset(); bool cm = compMatch; compMatch = false; compFix = -1; goTo(cm ? SC_COMP : SC_MENU); }
+        if (button(Rect(W * 0.5f - bw * 0.5f, 290 * u, bw, 34 * u), "MAÇTAN ÇIK")) { paused = false; match.reset(); bool cm = compMatch; compMatch = false; compFix = -1; goTo(cm ? SC_COMP : (bultenMatch ? SC_BULTEN : SC_MENU)); }
     }
 }
 
@@ -1086,6 +1092,13 @@ void App::drawStats(bool fin) {
         ui.text(1, s == 0 ? cx - 220 * u : cx + 200 * u, 108 * u, 18 * u, upperTR(t->name), TXT, s == 0 ? AL_LEFT : AL_RIGHT, 170 * u);
     }
     ui.text(1, cx, 44 * u, 64 * u, strf("%d - %d", m.score[0], m.score[1]), TXT, AL_CENTER);
+    if (bultenMatch) {   // bültendeki gerçek maçla karşılaştırma
+        const GameRef& g = bGame;
+        std::string rs = g.finished() && g.hg >= 0 ? strf("GERÇEK SONUÇ  %d - %d", g.hg, g.ag)
+                       : g.live() && g.hg >= 0 ? strf("GERÇEK MAÇ CANLIYDI  %d - %d  (%d')", g.hg, g.ag, g.elapsed)
+                       : std::string("GERÇEK MAÇ HENÜZ OYNANMADI");
+        ui.text(1, cx, 112 * u, 13 * u, rs, GOLD, AL_CENTER);
+    }
     // istatistik satırları
     float tot = m.possTime[0] + m.possTime[1];
     float poss0 = tot > 0 ? m.possTime[0] / tot : 0.5f;
@@ -1127,7 +1140,7 @@ void App::drawStats(bool fin) {
         if (compMatch) {
             if (button(Rect(cx - bw * 0.5f, H - 58 * u, bw, 40 * u), "DEVAM", 1)) { compAfterMatch(); return; }
         } else if (button(Rect(cx - bw - 10 * u, H - 58 * u, bw, 40 * u), "RÖVANŞ", 1)) { startMatch(false); return; }
-        if (!compMatch && button(Rect(cx + 10 * u, H - 58 * u, bw, 40 * u), "ANA MENÜ")) { match.reset(); goTo(SC_MENU); }
+        if (!compMatch && button(Rect(cx + 10 * u, H - 58 * u, bw, 40 * u), bultenMatch ? "BÜLTENE DÖN" : "ANA MENÜ")) { match.reset(); goTo(bultenMatch ? SC_BULTEN : SC_MENU); }
     }
 }
 
@@ -1225,6 +1238,200 @@ void App::pointer(int id, int action, float x, float y) {
     }
 }
 
+
+
+// ---------------- Bülten: SStats'taki gerçek maçlar ----------------
+static const char* AYLAR[12] = {"Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"};
+
+std::string App::bDate(int day) {
+    if (!bDebugDate.empty()) {   // test: sabit gün
+        if (day == 1) return bDebugDate;
+        int y, mo, d; sscanf(bDebugDate.c_str(), "%d-%d-%d", &y, &mo, &d);
+        struct tm t = {}; t.tm_year = y - 1900; t.tm_mon = mo - 1; t.tm_mday = d + (day - 1); t.tm_hour = 12;
+        mktime(&t);
+        return strf("%04d-%02d-%02d", t.tm_year + 1900, t.tm_mon + 1, t.tm_mday);
+    }
+    time_t now = ::time(nullptr) + (time_t)(day - 1) * 86400;
+    struct tm lt; localtime_r(&now, &lt);
+    return strf("%04d-%02d-%02d", lt.tm_year + 1900, lt.tm_mon + 1, lt.tm_mday);
+}
+
+static std::string hhmm(int64_t utc) {
+    time_t t = (time_t)utc; struct tm lt; localtime_r(&t, &lt);
+    return strf("%02d:%02d", lt.tm_hour, lt.tm_min);
+}
+
+static std::string weekOf(const std::string& round) {   // "Regular Season - 15" -> "15. HAFTA"
+    size_t p = round.find_last_of("- ");
+    if (round.find("Regular Season") != std::string::npos && p != std::string::npos) return round.substr(p + 1) + ". HAFTA";
+    return upperTR(round);
+}
+
+void App::bultenStart(const GameRef& g, int mode) {
+    const TeamRef* t[2] = {&g.home, &g.away};
+    for (int s = 0; s < 2; s++) {
+        sel[s].remote = true; sel[s].ref = *t[s]; sel[s].leagueId = g.leagueId;
+        if (data.teamState[t[s]->id] == LS_ERROR) data.teamState[t[s]->id] = LS_IDLE;   // yeniden dene
+        data.loadTeam(*t[s]);
+        data.logo(t[s]->id, t[s]->logoUrl);
+    }
+    bGame = g; bPlayMode = mode; bMsg.clear();
+}
+
+void App::bultenDetail(const GameRef& g) {
+    float u = ui.u;
+    ui.rect(Rect(0, 0, (float)W, (float)H), withA(INK, 0.6f));
+    float pw = std::min((float)W - 40 * u, 600 * u), ph = 290 * u, px = W * 0.5f - pw * 0.5f, py = H * 0.5f - ph * 0.5f;
+    ui.para(Rect(px, py, pw, ph), 14 * u, withA(INK2, 0.98f));
+    struct tm lt; time_t tt = (time_t)g.dateUtc; localtime_r(&tt, &lt);
+    std::string head = upperTR(countryTR(g.country)) + "  •  " + upperTR(g.league);
+    if (!g.round.empty()) head += "  •  " + weekOf(g.round);
+    ui.text(0, W * 0.5f, py + 12 * u, 12 * u, head, ACC, AL_CENTER, pw - 30 * u);
+    ui.text(0, W * 0.5f, py + 28 * u, 12 * u, strf("%d %s  %s", lt.tm_mday, AYLAR[lt.tm_mon], hhmm(g.dateUtc).c_str()), MUT, AL_CENTER);
+    const TeamRef* t[2] = {&g.home, &g.away};
+    for (int s = 0; s < 2; s++) {
+        float cxr = s == 0 ? px + pw * 0.25f : px + pw * 0.75f;
+        unsigned tex = data.logo(t[s]->id, t[s]->logoUrl);
+        Rect lr(cxr - 30 * u, py + 50 * u, 60 * u, 60 * u);
+        if (tex) ui.image(lr, tex); else ui.roundRect(lr, 30 * u, withA(TXT, 0.12f));
+        ui.text(1, cxr, py + 114 * u, 19 * u, upperTR(t[s]->name), TXT, AL_CENTER, pw * 0.45f);
+        LoadState ls = data.teamState[t[s]->id];
+        if (bPlayMode >= 0) ui.text(0, cxr, py + 136 * u, 11 * u, ls == LS_READY ? "kadro hazır" : ls == LS_ERROR ? "kadro alınamadı" : "kadro yükleniyor…",
+                                    ls == LS_READY ? ACC : ls == LS_ERROR ? rgbaHex(0xFF6B5A) : MUT, AL_CENTER);
+    }
+    std::string mid = g.finished() || g.live() ? (g.hg >= 0 ? strf("%d - %d", g.hg, g.ag) : "-") : hhmm(g.dateUtc);
+    ui.text(1, W * 0.5f, py + 62 * u, 40 * u, mid, g.live() ? GOLD : TXT, AL_CENTER);
+    ui.text(0, W * 0.5f, py + 106 * u, 11 * u, g.live() ? strf("CANLI  %d'", g.elapsed) : g.finished() ? "MAÇ BİTTİ" : g.upcoming() ? "BAŞLAMADI" : upperTR(g.statusName), g.live() ? GOLD : MUT, AL_CENTER);
+    if (g.o1 > 1) ui.text(0, W * 0.5f, py + 150 * u, 12 * u, strf("ORANLAR   1: %.2f    X: %.2f    2: %.2f", g.o1, g.ox, g.o2), withA(TXT, 0.85f), AL_CENTER);
+    // düğmeler
+    float bw = (pw - 40 * u) / 3, by = py + ph - 92 * u;
+    std::string l0 = "OYNA: " + upperTR(g.home.name), l1 = "OYNA: " + upperTR(g.away.name);
+    if (l0.size() > 26) l0 = "EV SAHİBİNİ OYNA";
+    if (l1.size() > 26) l1 = "DEPLASMANI OYNA";
+    bool busy = bPlayMode >= 0;
+    if (button(Rect(px + 10 * u, by, bw, 40 * u), l0, 1, !busy)) bultenStart(g, 0);
+    if (button(Rect(px + 20 * u + bw, by, bw, 40 * u), l1, 1, !busy)) bultenStart(g, 1);
+    if (button(Rect(px + 30 * u + 2 * bw, by, bw, 40 * u), "SİMÜLASYON (İZLE)", 0, !busy)) bultenStart(g, 2);
+    if (button(Rect(W * 0.5f - 70 * u, py + ph - 44 * u, 140 * u, 32 * u), busy ? "İPTAL" : "KAPAT")) { if (busy) bPlayMode = -1; else bSelId = 0; }
+    if (!bMsg.empty()) ui.text(0, W * 0.5f, py + 170 * u, 12 * u, bMsg, rgbaHex(0xFF6B5A), AL_CENTER);
+    // takımlar hazırsa maçı başlat
+    if (busy) {
+        LoadState a = data.teamState[g.home.id], b = data.teamState[g.away.id];
+        if (a == LS_ERROR || b == LS_ERROR) { bMsg = "Takım kadrosu SStats'tan alınamadı, başka maç dene"; bPlayMode = -1; }
+        else if (teamReady(0) && teamReady(1)) {
+            int keep = set.userSide;
+            set.userSide = bPlayMode;
+            bultenMatch = true; compMatch = false;
+            bPlayMode = -1;
+            startMatch(false);
+            set.userSide = keep;
+            saveSettings();
+        }
+    }
+}
+
+void App::drawBulten() {
+    float u = ui.u, x0 = std::max(16 * u, (float)insetL + 8 * u), x1 = W - std::max(16 * u, (float)insetR + 8 * u);
+    std::string day = bDate(bDay);
+    data.loadDay(day);   // 5 dakikada bir kendiliğinden tazelenir
+    ui.rect(Rect(0, 0, (float)W, (float)H), withA(INK, 0.86f));
+    LoadState st = data.dayState[day];
+    const std::vector<GameRef>& all = data.dayGames[day];
+    // süzgeç ve satır listesi (lig başlıkları + maçlar)
+    struct Item { int kind; int gi; };   // 0 başlık, 1 maç
+    std::vector<Item> items;
+    int64_t lastLeague = -1;
+    int shown = 0;
+    for (int i = 0; i < (int)all.size(); i++) {
+        const GameRef& g = all[i];
+        if (bFilter == 1 && !g.upcoming()) continue;
+        if (bFilter == 2 && !g.live()) continue;
+        if (bFilter == 3 && !g.finished()) continue;
+        if (g.leagueId != lastLeague) { items.push_back({0, i}); lastLeague = g.leagueId; }
+        items.push_back({1, i});
+        shown++;
+    }
+    float listY = 84 * u, rowH = 30 * u, headH = 24 * u;
+    float total = 0;
+    for (auto& it : items) total += it.kind == 0 ? headH : rowH;
+    float maxS = std::max(0.0f, total - (H - listY - 8 * u));
+    // kaydırma ve dokunma
+    vec2 tap(-1, -1);
+    if (!bSelId)
+        for (auto& p : ui.pointers) {
+            if (p.pressed && p.pos.y > listY) { bDragId = p.id; bScroll0 = bScroll; bDragDist = 0; }
+            if (p.id == bDragId && p.down) { bScroll = clampf(bScroll0 - (p.pos.y - p.start.y), 0, maxS); bDragDist = std::max(bDragDist, std::fabs(p.pos.y - p.start.y)); }
+            if (p.id == bDragId && p.released) { if (bDragDist < 8 * u) tap = p.pos; bDragId = -1; }
+        }
+    bScroll = clampf(bScroll, 0, maxS);
+    // satırlar
+    float oddsW = W > 700 * u ? 132 * u : 0;
+    float midX = x0 + (x1 - x0 - oddsW) * 0.5f + 28 * u;
+    float y = listY - bScroll;
+    for (auto& it : items) {
+        float h = it.kind == 0 ? headH : rowH;
+        if (y + h < listY || y > H) { y += h; continue; }
+        const GameRef& g = all[it.gi];
+        if (it.kind == 0) {
+            ui.text(1, x0, y + 5 * u, 14 * u, upperTR(countryTR(g.country)) + "  •  " + upperTR(g.league), ACC, AL_LEFT, x1 - x0);
+        } else {
+            Rect rr(x0 - 4 * u, y + 1 * u, x1 - x0 + 8 * u, rowH - 2 * u);
+            ui.rect(rr, withA(INK2, 0.55f));
+            if (tap.x >= 0 && rr.contains(tap)) { bSelId = g.id; bPlayMode = -1; bMsg.clear(); }
+            std::string tm = g.live() ? strf("%d'", g.elapsed) : g.finished() ? "MS" : g.upcoming() ? hhmm(g.dateUtc) : "ERT";
+            ui.text(1, x0 + 4 * u, y + 7 * u, 14 * u, tm, g.live() ? GOLD : MUT);
+            float nameW = midX - x0 - 110 * u;
+            ui.text(1, midX - 52 * u, y + 6 * u, 15 * u, upperTR(g.home.name), TXT, AL_RIGHT, nameW);
+            ui.text(1, midX + 52 * u, y + 6 * u, 15 * u, upperTR(g.away.name), TXT, AL_LEFT, nameW);
+            unsigned th = data.logo(g.home.id, g.home.logoUrl), ta = data.logo(g.away.id, g.away.logoUrl);
+            if (th) ui.image(Rect(midX - 48 * u, y + 5 * u, 20 * u, 20 * u), th);
+            if (ta) ui.image(Rect(midX + 28 * u, y + 5 * u, 20 * u, 20 * u), ta);
+            std::string sc = (g.finished() || g.live()) && g.hg >= 0 ? strf("%d-%d", g.hg, g.ag) : "–";
+            ui.text(1, midX, y + 6 * u, 16 * u, sc, g.live() ? GOLD : TXT, AL_CENTER);
+            if (oddsW > 0 && g.o1 > 1) {
+                float ox = x1 - oddsW;
+                float od[3] = {g.o1, g.ox, g.o2};
+                for (int k = 0; k < 3; k++) ui.text(0, ox + k * 44 * u + 40 * u, y + 8 * u, 12 * u, strf("%.2f", od[k]), withA(TXT, 0.75f), AL_RIGHT);
+            }
+        }
+        y += h;
+    }
+    if (st == LS_LOADING && all.empty()) ui.text(1, W * 0.5f, H * 0.5f, 20 * u, "BÜLTEN YÜKLENİYOR…", MUT, AL_CENTER);
+    else if (st == LS_ERROR) {
+        ui.text(1, W * 0.5f, H * 0.5f - 10 * u, 20 * u, "BÜLTEN ALINAMADI", TXT, AL_CENTER);
+        ui.text(0, W * 0.5f, H * 0.5f + 16 * u, 12 * u, data.lastError + "  •  İnternet bağlantını kontrol et", MUT, AL_CENTER);
+    } else if (st == LS_READY && items.empty()) ui.text(1, W * 0.5f, H * 0.5f, 18 * u, "BU SÜZGEÇTE MAÇ YOK", MUT, AL_CENTER);
+    // başlık şeridi (listenin üstünde)
+    ui.rect(Rect(0, 0, (float)W, listY - 2 * u), withA(INK, 0.97f));
+    if (button(Rect(x0, 10 * u, 84 * u, 28 * u), "‹ MENÜ")) { goTo(SC_MENU); return; }
+    ui.text(1, x0 + 98 * u, 6 * u, 30 * u, "BÜLTEN", TXT);
+    std::string info = st == LS_READY ? strf("SStats  •  %d maç", (int)all.size()) : st == LS_LOADING ? "SStats  •  yükleniyor" : "SStats";
+    ui.text(0, x1, 16 * u, 12 * u, info, st == LS_READY ? ACC : MUT, AL_RIGHT);
+    if (button(Rect(x1 - 200 * u, 8 * u, 74 * u, 28 * u), "YENİLE")) data.loadDay(day, true);
+    static const char* dn[4] = {"DÜN", "BUGÜN", "YARIN", ""};
+    for (int d = 0; d < 4; d++) {
+        std::string ds = bDate(d);
+        int dd = atoi(ds.c_str() + 8), mo = atoi(ds.c_str() + 5);
+        std::string lab = d == 3 ? strf("%d %s", dd, AYLAR[(mo + 11) % 12]) : dn[d];
+        Rect r(x0 + d * 84 * u, 46 * u, 78 * u, 28 * u);
+        if (button(r, lab, bDay == d ? 1 : 0)) { bDay = d; bScroll = 0; }
+    }
+    static const char* fn[4] = {"TÜMÜ", "OYNANACAK", "CANLI", "BİTEN"};
+    float fx = x1 - 4 * 92 * u;
+    for (int f = 0; f < 4; f++)
+        if (button(Rect(fx + f * 92 * u, 46 * u, 86 * u, 28 * u), fn[f], bFilter == f ? 1 : 0)) { bFilter = f; bScroll = 0; }
+    if (oddsW > 0) {
+        float ox = x1 - oddsW;
+        static const char* oh[3] = {"1", "X", "2"};
+        for (int k = 0; k < 3; k++) ui.text(0, ox + k * 44 * u + 40 * u, listY - 14 * u, 10 * u, oh[k], MUT, AL_RIGHT);
+    }
+    // seçili maç
+    if (bSelId) {
+        const GameRef* sg = nullptr;
+        for (auto& g : all) if (g.id == bSelId) sg = &g;
+        if (sg) bultenDetail(*sg); else bSelId = 0;
+    }
+}
 
 // ---------------- Kadro ve oyuncu kartları ----------------
 static int stat100(float a) { return (int)(40 + a * 55 + 0.5f); }
@@ -1384,9 +1591,10 @@ void App::compPlay(bool simulateOnly) {
     if (!teamReady(0) || !teamReady(1)) return;   // yükleniyor: düğme yeniden basılınca başlar
     int keepSide = set.userSide;
     set.userSide = f.a == comp.user ? 0 : 1;
-    compMatch = true; compFix = fi;
+    compMatch = true; compFix = fi; bultenMatch = false;
     startMatch(false);
     set.userSide = keepSide;
+    saveSettings();
 }
 
 void App::compAfterMatch() {
@@ -1604,12 +1812,13 @@ bool App::back() {
     switch (screen) {
     case SC_MENU: return false;
     case SC_SELECT: case SC_SETTINGS: case SC_COMP: goTo(SC_MENU); return true;
+    case SC_BULTEN: if (bSelId) { bSelId = 0; bPlayMode = -1; } else goTo(SC_MENU); return true;
     case SC_SQUAD: goTo(squadBack); return true;
     case SC_PREMATCH: goTo(SC_MATCH); return true;
     case SC_MATCH: if (replaying) replaying = false; else paused ? resume() : pause(); return true;
     case SC_HALFTIME: case SC_FULLTIME:
         if (compMatch && screen == SC_FULLTIME) { compAfterMatch(); return true; }
-        match.reset(); { bool cm = compMatch; compMatch = false; compFix = -1; goTo(cm ? SC_COMP : SC_MENU); } return true;
+        match.reset(); { bool cm = compMatch; compMatch = false; compFix = -1; goTo(cm ? SC_COMP : (bultenMatch ? SC_BULTEN : SC_MENU)); } return true;
     }
     return true;
 }

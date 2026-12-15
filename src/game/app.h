@@ -13,7 +13,7 @@ enum Key {
     KEY_ENTER, KEY_ESC, KEY_P, PAD_A, PAD_B, PAD_X, PAD_Y, PAD_LB, PAD_RB, PAD_LT, PAD_RT, PAD_START, PAD_SELECT, KEY_COUNT
 };
 
-enum Screen { SC_MENU, SC_SELECT, SC_PREMATCH, SC_MATCH, SC_HALFTIME, SC_FULLTIME, SC_SETTINGS, SC_SQUAD, SC_COMP };
+enum Screen { SC_MENU, SC_SELECT, SC_PREMATCH, SC_MATCH, SC_HALFTIME, SC_FULLTIME, SC_SETTINGS, SC_SQUAD, SC_COMP, SC_BULTEN };
 
 struct Settings {
     int camZoom = 1;        // eski
@@ -56,6 +56,8 @@ public:
     void debugCompSim() { compPlay(true); }
     Competition& debugCompRef() { return comp; }
     TeamInfo* debugTeam(int side) { return const_cast<TeamInfo*>(teamFor(side)); }
+    void debugBulten(const std::string& date) { bDebugDate = date; bDay = 1; bSelId = 0; goTo(SC_BULTEN); }
+    void debugBultenPick(int64_t id, int mode) { for (auto& g : data.dayGames[bDate(bDay)]) if (g.id == id) { bSelId = id; bultenStart(g, mode); } }
     int debugCamMode() const { return set.camMode; }
 private:
     Renderer r;
@@ -147,6 +149,17 @@ private:
     bool inIntro() const { return match && match->phase == PH_INTRO && match->introLen > 1.0f; }
     void drawIntro();
     void drawRatings(float x, float y, float w, bool fin);
+    // bülten: SStats'taki gerçek maçlar
+    int bDay = 1, bFilter = 0, bDragId = -1, bPlayMode = -1;
+    float bScroll = 0, bScroll0 = 0, bDragDist = 0;
+    int64_t bSelId = 0;
+    bool bultenMatch = false;
+    GameRef bGame;
+    std::string bDebugDate, bMsg;
+    std::string bDate(int day);
+    void drawBulten();
+    void bultenDetail(const GameRef& g);
+    void bultenStart(const GameRef& g, int mode);
     void startMatch(bool trainingMode);
     void stepMatch(float dt);
     void handleEvents();

@@ -10,6 +10,19 @@ struct TeamRef { int64_t id = 0; std::string name, logoUrl, country; };
 
 enum LoadState { LS_IDLE, LS_LOADING, LS_READY, LS_ERROR };
 
+// Bültendeki bir maç (SStats /Games/list?Date=...)
+struct GameRef {
+    int64_t id = 0, dateUtc = 0, leagueId = 0;
+    int status = 0, elapsed = 0, year = 0, prio = 99;
+    int hg = -1, ag = -1;                 // skor (yoksa -1)
+    float o1 = 0, ox = 0, o2 = 0;         // maç sonucu oranları (varsa)
+    std::string statusName, round, league, country;
+    TeamRef home, away;
+    bool finished() const { return status >= 8 && status <= 10; }
+    bool live() const { return status >= 3 && status <= 7; }
+    bool upcoming() const { return status <= 2; }
+};
+
 std::string countryTR(const std::string& c);   // ülke adının Türkçesi
 
 class DataManager {
@@ -24,6 +37,13 @@ public:
     std::map<int64_t, LoadState> leagueState;
     std::map<int64_t, std::vector<TeamRef>> leagueTeams;
     void loadLeagueTeams(const LeagueRef& l, bool force = false);
+
+    // günlük bülten: tarih "YYYY-AA-GG" (cihazın saat diliminde)
+    std::map<std::string, LoadState> dayState;
+    std::map<std::string, std::vector<GameRef>> dayGames;
+    std::map<std::string, double> dayLoadedAt;
+    void loadDay(const std::string& date, bool force = false);
+    static int tzHours();   // cihazın UTC farkı (saat)
 
     std::map<int64_t, LoadState> teamState;
     std::map<int64_t, TeamInfo> teams;
@@ -47,6 +67,7 @@ private:
     // takım yükleme ara durumu
     struct TeamJob { TeamRef ref; std::vector<int64_t> games; std::string gameJson; double glicko = 0; std::string playersJson; };
     std::map<int64_t, TeamJob> jobs;
+    std::map<int64_t, std::vector<GameRef>> dayAcc;   // sayfa sayfa gelen bülten
     void send(int kind, int64_t key, int step, const std::string& path);
     void onResponse(Req& r, int status, const std::string& body);
     void finishTeam(int64_t id);

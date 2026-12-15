@@ -33,6 +33,14 @@ tap 1135 538; sleep 25; shot 03_mac_oncesi; alive mac_oncesi
 tap 678 400; sleep 30; shot 04_mac; alive mac
 tap 1133 538; sleep 4; tap 1258 500; sleep 10; shot 05_mac2; alive mac2
 timeout 30 adb shell input keyevent KEYCODE_BACK; sleep 3; shot 06_duraklat; alive duraklat
+# bülten: gerçek SStats maç listesi, maç detayı, simülasyon başlatma
+timeout 20 adb shell am force-stop $PKG
+timeout 60 adb shell am start -n $PKG/android.app.NativeActivity > /dev/null 2>&1
+sleep 25
+tap 250 326; sleep 25; shot 07_bulten; alive bulten
+tap 678 188; sleep 4; shot 08_bulten_detay; alive bulten_detay
+tap 978 416; sleep 35; shot 09_bulten_mac; alive bulten_mac
+tap 678 400; sleep 25; shot 10_bulten_izle; alive bulten_izle
 timeout 60 adb logcat -d -v time > "$OUT/logcat_tam.txt"
 grep -E "Saha|ANR|not responding|AndroidRuntime|FATAL|DEBUG|libc|NativeActivity|saha3d|EGL|GLES" "$OUT/logcat_tam.txt" | head -600 > "$OUT/logcat_ozet.txt"
 timeout 30 adb shell dumpsys meminfo $PKG > "$OUT/bellek.txt" 2>&1

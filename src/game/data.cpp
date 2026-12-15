@@ -8,7 +8,8 @@
 #include <ctime>
 #include <algorithm>
 
-enum { K_LEAGUES, K_LEAGUE_GAMES, K_TEAM_GAMES, K_TEAM_GAME, K_TEAM_GLICKO, K_TEAM_PLAYERS, K_LOGO };
+enum { K_LEAGUES, K_LEAGUE_GAMES, K_TEAM_GAMES, K_TEAM_GAME, K_TEAM_GLICKO, K_TEAM_PLAYERS, K_LOGO, K_DAY };
+static const int DAY_LIMIT = 500, DAY_PAGES = 6;
 
 void DataManager::init(const std::string& k) { key = k; }
 
@@ -90,6 +91,64 @@ static bool minorLeague(const std::string& n) {
                                 "Frauen", "Femin", "Femen", "Kvinn", "Dames", "NWSL", "Liga F", "Premier League Cup"};
     for (const char* b : bad) if (n.find(b) != std::string::npos) return true;
     return false;
+}
+
+// ---------------- Günlük bülten ----------------
+int DataManager::tzHours() {
+    time_t now = time(nullptr);
+    struct tm lt;
+    localtime_r(&now, &lt);
+    return std::max(-12, std::min(14, (int)std::lround(lt.tm_gmtoff / 3600.0)));
+}
+
+static int64_t dayKey(const std::string& d) {   // "2026-12-15" -> 20261215
+    int y = 0, m = 0, dd = 0;
+    sscanf(d.c_str(), "%d-%d-%d", &y, &m, &dd);
+    return (int64_t)y * 10000 + m * 100 + dd;
+}
+static std::string dayStr(int64_t k) { return strf("%04d-%02d-%02d", (int)(k / 10000), (int)(k / 100 % 100), (int)(k % 100)); }
+
+static GameRef parseGame(const Json& j) {
+    GameRef g;
+    g.id = j["id"].i64();
+    g.dateUtc = j["dateUtc"].i64();
+    g.status = (int)j["status"].num();
+    g.elapsed = (int)j["elapsed"].num();
+    g.statusName = j["statusName"].str();
+    g.round = j["roundName"].str();
+    TeamRef* sides[2] = {&g.home, &g.away};
+    const char* keys[2] = {"homeTeam", "awayTeam"};
+    for (int s = 0; s < 2; s++) {
+        const Json& t = j[keys[s]];
+        TeamRef& tr = *sides[s];
+        tr.id = t["id"].i64(); tr.name = t["name"].str(); tr.logoUrl = t["logoUrl"].str();
+        if (tr.logoUrl.empty() && tr.id) tr.logoUrl = strf("https://sstats.net/assets/logos/%lld.png", (long long)tr.id);
+        const Json& c = t["country"]; tr.country = c.type == Json::OBJ ? c["name"].str() : c.str();
+    }
+    const Json& se = j["season"];
+    g.year = (int)se["year"].num();
+    const Json& L = se["league"];
+    g.leagueId = L["id"].i64(); g.league = L["name"].str();
+    const Json& c = L["country"]; g.country = c.type == Json::OBJ ? c["name"].str() : c.str();
+    if (j["homeResult"].type == Json::NUM && j["awayResult"].type == Json::NUM) { g.hg = (int)j["homeResult"].num(); g.ag = (int)j["awayResult"].num(); }
+    for (auto& m : j["odds"].arr)
+        if ((int)m["marketId"].num() == 1)
+            for (auto& o : m["odds"].arr) {
+                std::string n = o["name"].str();
+                float v = (float)o["value"].num();
+                if (n == "Home" || n == "1") g.o1 = v; else if (n == "Draw" || n == "X") g.ox = v; else if (n == "Away" || n == "2") g.o2 = v;
+            }
+    g.prio = leaguePriority(g.country, g.league);
+    return g;
+}
+
+void DataManager::loadDay(const std::string& date, bool force) {
+    if (dayState[date] == LS_LOADING) return;
+    if (!force && dayState[date] == LS_READY && plat::timeSec() - dayLoadedAt[date] < 300) return;
+    dayState[date] = LS_LOADING;
+    int64_t k = dayKey(date);
+    dayAcc[k].clear();
+    send(K_DAY, k, 0, strf("/Games/list?Date=%s&TimeZone=%d&Limit=%d&Offset=0", date.c_str(), tzHours(), DAY_LIMIT));
 }
 
 void DataManager::loadLeagues(bool force) {
@@ -298,6 +357,37 @@ void DataManager::onResponse(Req& r, int status, const std::string& body) {
         });
         leaguesState = leagues.empty() ? LS_ERROR : LS_READY;
         if (r.httpId) writeCache("leagues.json", body);
+        break;
+    }
+    case K_DAY: {
+        std::string d = dayStr(r.key);
+        auto& acc = dayAcc[r.key];
+        if (!ok || data.type != Json::ARR) {
+            if (r.step == 0) { dayState[d] = LS_ERROR; lastError = strf("Bülten alınamadı (HTTP %d)", status); LOGI("bülten %s: HTTP %d", d.c_str(), status); dayAcc.erase(r.key); return; }
+        } else {
+            for (auto& g : data.arr) acc.push_back(parseGame(g));
+            if ((int)data.arr.size() >= DAY_LIMIT && r.step + 1 < DAY_PAGES) {
+                send(K_DAY, r.key, r.step + 1, strf("/Games/list?Date=%s&TimeZone=%d&Limit=%d&Offset=%d", d.c_str(), tzHours(), DAY_LIMIT, (r.step + 1) * DAY_LIMIT));
+                return;
+            }
+        }
+        std::vector<GameRef> v;
+        for (auto& g : acc)
+            if (g.id && g.home.id && g.away.id && !minorLeague(g.league) && !minorLeague(g.home.name) && !minorLeague(g.away.name)) {
+                v.push_back(g);
+                logoUrls[g.home.id] = g.home.logoUrl; logoUrls[g.away.id] = g.away.logoUrl;
+            }
+        std::sort(v.begin(), v.end(), [](const GameRef& a, const GameRef& b) {
+            if (a.prio != b.prio) return a.prio < b.prio;
+            if (a.country != b.country) return a.country < b.country;
+            if (a.leagueId != b.leagueId) return a.league < b.league;
+            return a.dateUtc != b.dateUtc ? a.dateUtc < b.dateUtc : a.id < b.id;
+        });
+        LOGI("bülten %s: %d maç (ham %d, sayfa %d)", d.c_str(), (int)v.size(), (int)acc.size(), r.step + 1);
+        dayGames[d] = v;
+        dayState[d] = LS_READY;
+        dayLoadedAt[d] = plat::timeSec();
+        dayAcc.erase(r.key);
         break;
     }
     case K_LEAGUE_GAMES: {
