@@ -13,6 +13,7 @@
 #include <GLES3/gl3.h>
 #include <jni.h>
 #include <sys/stat.h>
+#include <sys/system_properties.h>
 #include <time.h>
 #include <unistd.h>
 #include <algorithm>
@@ -341,7 +342,10 @@ bool initDisplay() {
         ANativeWindow_setBuffersGeometry(win, 0, 0, 0);
         int nw = ANativeWindow_getWidth(win), nh = ANativeWindow_getHeight(win);
         int shortSide = std::min(nw, nh);
-        float sc = shortSide > 1080 ? 1080.0f / shortSide : 1.0f;
+        int maxH = 1080;   // test için: adb shell setprop debug.saha.maxh 540
+        char prop[PROP_VALUE_MAX] = {0};
+        if (__system_property_get("debug.saha.maxh", prop) > 0 && atoi(prop) >= 240) maxH = atoi(prop);
+        float sc = shortSide > maxH ? (float)maxH / shortSide : 1.0f;
         int bw = (int)(nw * sc + 0.5f), bh = (int)(nh * sc + 0.5f);
         if (sc < 1.0f) ANativeWindow_setBuffersGeometry(win, bw, bh, 0);
         gTouchScale = nw > 0 ? (float)(sc < 1.0f ? bw : nw) / nw : 1.0f;
@@ -548,7 +552,11 @@ void android_main(android_app* app) {
             eglQuerySurface(eDpy, eSurf, EGL_HEIGHT, &h);
             if (w != sw || h != sh) { sw = w; sh = h; gGame->resize(sw, sh); }
             glBindFramebuffer(GL_FRAMEBUFFER, 0);
-            gGame->frame(plat::timeSec());
+            double now = plat::timeSec();
+            gGame->frame(now);
+            // kare hızı günlüğü (5 sn'de bir)
+            static double fpsT0 = now; static int fpsN = 0;
+            if (++fpsN, now - fpsT0 >= 5.0) { LOGI("fps %.1f (%dx%d)", fpsN / (now - fpsT0), sw, sh); fpsT0 = now; fpsN = 0; }
             if (!eglSwapBuffers(eDpy, eSurf)) {
                 EGLint err = eglGetError();
                 if (err == EGL_BAD_SURFACE || err == EGL_BAD_NATIVE_WINDOW) { termSurface(); animating = false; }

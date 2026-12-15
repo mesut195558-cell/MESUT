@@ -11,21 +11,26 @@ alive() { if adb shell pidof $PKG > /dev/null 2>&1; then log "süreç çalışı
 pngsize() { python3 -c "import struct,sys; d=open(sys.argv[1],'rb').read(24); print(*struct.unpack('>II', d[16:24]))" "$1"; }
 
 log "Android $(adb shell getprop ro.build.version.release | tr -d '\r'), ABI $(adb shell getprop ro.product.cpu.abi | tr -d '\r')"
+# emülatöre özgü: tam ekran bilgilendirmesini ve sistem "yanıt vermiyor" pencerelerini kapat,
+# yazılım GL yükünü azaltmak için çizim yüzeyini 540 satıra indir (yalnız test)
+adb shell settings put secure immersive_mode_confirmations confirmed
+adb shell settings put global hide_error_dialogs 1
+adb shell setprop debug.saha.maxh 540
 adb install -r -g "$APK" > "$OUT/install.txt" 2>&1
 log "kurulum: $(tail -1 "$OUT/install.txt")"
 adb logcat -c
 adb shell am start -W -n $PKG/android.app.NativeActivity > "$OUT/start.txt" 2>&1
-sleep 25
+sleep 30
 shot 01_menu; alive menu
 read W H < <(pngsize "$OUT/01_menu.png")
 log "ekran ${W}x${H}"
 tap() { local x=$(( $1 * W / 1356 )); local y=$(( $2 * H / 610 )); adb shell input tap $x $y; log "dokun $1,$2 -> $x,$y"; }
-tap 250 282; sleep 8; shot 02_secim; alive secim
-tap 1135 538; sleep 15; shot 03_mac_oncesi; alive mac_oncesi
-tap 678 400; sleep 20; shot 04_mac; alive mac
-tap 1133 538; sleep 3; tap 1258 500; sleep 6; shot 05_mac2; alive mac2
+tap 250 282; sleep 12; shot 02_secim; alive secim
+tap 1135 538; sleep 25; shot 03_mac_oncesi; alive mac_oncesi
+tap 678 400; sleep 30; shot 04_mac; alive mac
+tap 1133 538; sleep 4; tap 1258 500; sleep 10; shot 05_mac2; alive mac2
 adb shell input keyevent KEYCODE_BACK; sleep 3; shot 06_duraklat; alive duraklat
 adb logcat -d -v time > "$OUT/logcat_tam.txt"
-grep -E "Saha|AndroidRuntime|FATAL|DEBUG|libc|NativeActivity|saha3d|EGL|GLES" "$OUT/logcat_tam.txt" | head -600 > "$OUT/logcat_ozet.txt"
+grep -E "Saha|ANR|not responding|AndroidRuntime|FATAL|DEBUG|libc|NativeActivity|saha3d|EGL|GLES" "$OUT/logcat_tam.txt" | head -600 > "$OUT/logcat_ozet.txt"
 adb shell dumpsys meminfo $PKG > "$OUT/bellek.txt" 2>&1
 exit 0
