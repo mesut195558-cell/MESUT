@@ -286,7 +286,7 @@ def package(bt, plat_jar, api, libs, version, code, out_apk):
     target = min(api, 35)
     run([aapt2, 'link', '-o', base, '-I', plat_jar, '--manifest', os.path.join(ROOT, 'android', 'AndroidManifest.xml'),
          '--min-sdk-version', str(MIN_SDK), '--target-sdk-version', str(target),
-         '--version-code', str(code), '--version-name', version, '-A', os.path.join(ROOT, 'assets'), res_zip])
+         '--version-code', str(code), '--version-name', version, '--replace-version', '-A', os.path.join(ROOT, 'assets'), res_zip])
     with zipfile.ZipFile(base, 'a', zipfile.ZIP_DEFLATED) as z:
         for abi, so in libs.items():
             z.write(so, 'lib/%s/libmain.so' % abi)
