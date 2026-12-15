@@ -162,7 +162,8 @@ bool ScenePipeline::build(int w, int h, int smp) {
 }
 
 bool ScenePipeline::begin(int w, int h, int smp) {
-    if (failed || safe) return false;   // emülatörün GL çeviricisi ara tamponla çöküyor: doğrudan ekrana çiz
+    if (failed) return false;
+    if (safe) smp = 0;   // emülatör: MSAA'sız ara tampon
     if (!ready || w != sw || h != sh || smp != samples) {
         if (!build(w, h, smp) && smp > 0) { failed = false; if (!build(w, h, 0)) return false; }
         if (!ready) return false;

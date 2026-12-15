@@ -330,8 +330,10 @@ void App::frame(double now) {
     float dt = lastNow > 0 ? (float)std::min(0.1, now - lastNow) : 1.0f / 60.0f;
     lastNow = now;
     // 3D sahne hedefi: kaliteye göre çözünürlük, MSAA, gölge ve seyirci yoğunluğu
-    GLint target = 0;
-    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &target);
+    GLint target = 0;   // Android: pencere yüzeyi her zaman 0 (emülatörde sorgulanan değer bağlanınca çöküyor)
+#ifndef __ANDROID__
+    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &target);   // masaüstü test aracı: ekran dışı hedef
+#endif
     {
         int q = set.quality;
         int maxH = q == 0 ? 600 : (q == 1 ? 810 : 1080);
