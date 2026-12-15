@@ -3,7 +3,7 @@
 Telefon için yazılmış, tarayıcı veya WebView kullanmayan yerel bir futbol oyunu. Kendi motoru var:
 C++17, OpenGL ES 3.0, Android NativeActivity (Java kodu yok), AAudio ses, JNI üzerinden HTTPS.
 
-## Durum (kilometre taşı 1 — sürüm 1.1)
+## Durum (kilometre taşı 1 — sürüm 1.2)
 
 Çalışan ve masaüstü test aracında denenmiş olanlar:
 
@@ -28,6 +28,10 @@ C++17, OpenGL ES 3.0, Android NativeActivity (Java kodu yok), AAudio ses, JNI ü
   düzeltmesiyle ekrana aktarılır. Kalite: Otomatik (kare süresine göre çözünürlük, gölge ve seyirci
   yoğunluğu ayarlanır), Düşük, Orta, Yüksek. Ekranda FPS göstergesi (ayarlardan kapatılabilir).
 - Oyun hızı: Normal, Hızlı (varsayılan), Çok hızlı. Görüntü yavaşlasa da oyun ağır çekime düşmez.
+- Yardımlı oynanış (Ayarlar > YARDIM, varsayılan açık): pas atılan oyuncu çubuk bırakılınca topu
+  karşılamaya kendisi koşar, ilk dokunuşu daha temizdir; pas yönü daha geniş açıda takım arkadaşı arar.
+  Geri paslarda kontrol kaleciye geçmez; kaleci topu kendisi karşılar, kaleye giden topu kurtarır.
+- İzleme modu (Hızlı Maç > MOD > İZLE): iki takım da yapay zekâ; maç içinde HIZ 1x/2x/4x.
 - Maç öncesi stadyum girişi, skor tabelası ve saat, gol tekrarı (iki sinematik açı),
   maç sonu istatistikleri, ayarlar (zorluk, devre süresi, kamera, ses, titreşim)
 
@@ -59,7 +63,7 @@ unzip saha3d-kaynak.zip && cd saha3d && python3 tools/build_apk.py
 
 Betik şunları yapar: Google'ın paket listesinden en yeni kararlı NDK, build-tools ve platform
 paketini seçer, SHA-1 ile doğrulayarak indirir, `libmain.so`'yu arm64-v8a için derler,
-bağımlılıkları denetler, aapt2 ile paketler, hizalar ve imzalar. Çıktı: `out/Saha3D-1.1.apk`.
+bağımlılıkları denetler, aapt2 ile paketler, hizalar ve imzalar. Çıktı: `out/Saha3D-1.2.apk`.
 
 GitHub ile: `saha3d` dalına yapılan her gönderimde GitHub Actions APK'yı derler; sonuç
 (APK, `build.log`, `DURUM.txt`) `saha3d-apk` dalına konur.

@@ -179,6 +179,8 @@ public:
     int passTarget(const Player& p, vec2 dir, bool through) const;
     float autoSwitchCooldown = 0;
     int passReceiver = -1;
+    bool assist = true;          // yardımlı oynanış (kullanıcı takımı)
+    vec2 receivePoint(const Player& p) const;   // pası en erken karşılayabileceği nokta
     float possTime[2] = {0, 0};
     int dbgKicks[12] = {}; float dbgSetT[8] = {}; int dbgSetN[8] = {}; int dbgFoulSrc[4] = {}; int dbgPossChanges = 0; float dbgPhaseT[8] = {};
     int dbgThroughRel[6] = {}; int dbgRuns = 0, dbgRunCand = 0, dbgRunTry = 0;   // ara pasta alıcının çizgiye göre konumu: <-6,<-3,<-1,<0,<0.15,>=0.15 (m)

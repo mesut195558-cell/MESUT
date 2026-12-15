@@ -232,6 +232,89 @@ static void perfTest(Offscreen* (*makeOff)(int, int), int W, int H, int frames) 
     offSave(off, "out/perf.png");
 }
 
+
+// Kullanıcı pası testi: pası atıp çubuğu bırakınca alıcı topu alıyor mu? Kaleciye geri pas gol oluyor mu?
+static void passTest(bool assist) {
+    auto teams = builtinTeams();
+    TeamInfo h = teams[0], a = teams[2];
+    applyKits(h, false, nullptr); applyKits(a, true, &h);
+    int ok = 0, ownTeam = 0, lost = 0, n = 0, gkOk = 0, gkOwnGoal = 0, gkN = 0;
+    Rng rr(99);
+    for (int trial = 0; trial < 60; trial++) {
+        Match* m = new Match();
+        m->init(&h, &a, 0, 240, 1000 + trial);
+        m->assist = assist;
+        UserInput none;
+        for (int i = 0; i < 60 * 4; i++) m->step(&none);   // başlama vuruşunu geç
+        for (int i = 0; i < 600 && m->phase != PH_PLAY; i++) m->step(&none);
+        bool backPass = trial % 3 == 2;
+        // pasör: geri pas için stoper, normalde orta saha
+        int passer = backPass ? 2 : 6 + trial % 3;
+        Player& p = m->pl[passer];
+        if (backPass) p.pos = vec2(-m->dir[0] * 30.0f, rr.range(-12.0f, 12.0f));
+        p.vel = vec2(); p.state = S_MOVE;
+        m->ball.owner = passer; m->ball.pos = vec3(p.pos.x, pitch::BALL_R, p.pos.y); m->ball.vel = vec3();
+        m->ball.lastTouch = passer; m->ball.lastTeam = 0; m->possTeam = 0; m->controlled = passer;
+        int target = -1;
+        if (backPass) target = 0;
+        else {
+            for (int k = 0; k < 20 && target < 0; k++) {
+                int c = 1 + rr.irange(0, 9);
+                float d = length(m->pl[c].pos - p.pos);
+                if (c != passer && d > 8 && d < 30) target = c;
+            }
+            if (target < 0) { delete m; continue; }
+        }
+        vec2 aim = normalize(m->pl[target].pos - p.pos);
+        UserInput in; in.move = aim; in.passRel = true; in.passHeld = 0.25f;
+        m->step(&in);
+        int got = -1; bool ownGoal = false;
+        int sc0 = m->score[1];
+        for (int i = 0; i < 60 * 5; i++) {
+            m->step(&none);
+            if (m->score[1] != sc0) { ownGoal = true; break; }
+            if (m->ball.owner >= 0 && m->ball.owner != passer) { got = m->ball.owner; break; }
+            if (m->pl[0].state == S_GKHOLD && backPass) { got = 0; break; }
+            if (m->phase != PH_PLAY) break;
+        }
+        if (backPass) { gkN++; if (got == 0) gkOk++; if (ownGoal) gkOwnGoal++; }
+        else { n++; if (got == target) ok++; else if (got >= 0 && got < NPL) ownTeam++; else lost++; }
+        delete m;
+    }
+    LOGI("pas testi (yardım %s): %d pas -> hedef aldı %d, başka takım arkadaşı %d, kaybedildi %d | geri pas %d -> kaleci aldı %d, kendi kalesine gol %d",
+         assist ? "açık" : "kapalı", n, ok, ownTeam, lost, gkN, gkOk, gkOwnGoal);
+}
+
+
+// İzleme modu: seçim ekranında İZLE, maç YZ-YZ oynanır, hız düğmesi
+static void watchFlow(Offscreen* (*makeOff)(int, int), const std::string& outDir) {
+    int W = 1356, H = 610;
+    Offscreen* off = makeOff(W, H);
+    App app;
+    if (!app.init()) return;
+    app.resize(W, H);
+    double t = 1.0;
+    float u = H / 400.0f;
+    auto run = [&](float sec) { int n = (int)(sec * 60); for (int i = 0; i < n; i++) { t += 1.0 / 60; offBind(off); app.frame(t); } };
+    auto shot = [&](const char* n) { offSave(off, outDir + "/watch_" + n + ".png"); LOGI("ekran: %s", n); };
+    auto tap = [&](float x, float y) { app.pointer(1, 0, x, y); run(0.05f); app.pointer(1, 2, x, y); run(0.05f); };
+    run(0.5f);
+    tap(30 * u + 130 * u, 168 * u + 18 * u); run(0.4f);
+    float x0 = 22 * u, x1 = W - 22 * u;
+    tap(x0 + 104 * u + 75 * u, 320 * u + 14 * u); run(0.4f); shot("secim");
+    tap(x1 - 250 * u + 120 * u, H - 72 * u + 25 * u); run(1.0f);
+    tap(W * 0.5f, H * 0.5f); run(3.0f);
+    Match* m = app.debugMatch();
+    LOGI("izleme: kullanıcı takımı %d, kontrol %d", m ? m->userTeam : 99, m ? m->controlled : 99);
+    shot("mac");
+    float crx = W - 52 * u - 150 * u;
+    tap(crx - 96 * u + 44 * u, 11 * u + 13 * u); run(0.2f);
+    float g0 = m ? m->gameSec : 0;
+    run(2.0f);
+    LOGI("2 sn'de oyun saati ilerlemesi: %.1f sn (hız düğmesinden sonra)", m ? m->gameSec - g0 : -1);
+    shot("mac_hizli");
+}
+
 // Uçtan uca arayüz akışı: menü -> takım seçimi (sahte SStats) -> maç öncesi -> maç -> duraklat -> devre -> maç sonu
 static void uiFlow(Offscreen* (*makeOff)(int, int), const std::string& outDir) {
     int W = 1356, H = 610;
@@ -341,6 +424,8 @@ int runDesktopTests(int argc, char** argv, Offscreen* (*makeOff)(int, int)) {
     if (cmd == "anims") shotAnims(makeOff, out);
     if (cmd == "match") matchShots(makeOff, out, argc > 3 ? atoi(argv[3]) : 1);
     if (cmd == "ui") uiFlow(makeOff, out);
+    if (cmd == "watch") watchFlow(makeOff, out);
+    if (cmd == "pass") { passTest(false); passTest(true); }
     if (cmd == "cams") camFlow(makeOff, out);
     if (cmd == "perf") perfTest(makeOff, argc > 2 ? atoi(argv[2]) : 1280, argc > 3 ? atoi(argv[3]) : 576, argc > 4 ? atoi(argv[4]) : 10);
     if (cmd == "ui2") uiFlow2(makeOff, out);

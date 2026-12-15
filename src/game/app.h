@@ -20,6 +20,7 @@ struct Settings {
     int quality = 3;        // 0 düşük, 1 orta, 2 yüksek, 3 otomatik
     int gameSpeed = 1;      // 0 normal, 1 hızlı, 2 çok hızlı
     bool showFps = true;
+    bool assist = true;     // yardımlı oynanış
     long long lastHome = 0, lastAway = 0, lastLeague = 0;   // son seçilen gerçek takımlar
     int difficulty = 1;     // 0..3
     int halfMin = 3;        // devre süresi (dk)
@@ -69,6 +70,7 @@ private:
     float perfEma = 1.0f / 60, perfScale = 1.0f, perfT = 0, perfGood = 0, fpsVal = 60;
     void updatePerf(double realDt);
     bool autoPicked = false;
+    int watchMul = 1;       // izleme modunda maç hızı (1, 2, 4)
     void autoPickDefaults();
     float speedMul() const { return set.gameSpeed == 0 ? 1.0f : (set.gameSpeed == 1 ? 1.2f : 1.4f); }
     int insetL = 0, insetR = 0;

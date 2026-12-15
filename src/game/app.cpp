@@ -48,6 +48,7 @@ void App::loadSettings() {
     set.quality = (int)clampf((float)j["quality"].num(3), 0, 3);
     set.gameSpeed = (int)clampf((float)j["speed"].num(1), 0, 2);
     set.showFps = j["fps"].num(1) != 0;
+    set.assist = j["assist"].num(1) != 0;
     set.lastHome = (long long)j["lastHome"].num(0); set.lastAway = (long long)j["lastAway"].num(0); set.lastLeague = (long long)j["lastLeague"].num(0);
     set.camZoom = (int)j["cam"].num(1); set.difficulty = (int)j["diff"].num(1); set.halfMin = (int)j["half"].num(3);
     set.sound = j["sound"].num(1) != 0; set.vibrate = j["vib"].num(1) != 0; set.hints = j["hints"].num(1) != 0; set.userSide = (int)j["side"].num(0);
@@ -57,7 +58,7 @@ void App::saveSettings() {
     Json j = Json::object();
     j.set("cam", Json::of(set.camZoom)).set("diff", Json::of(set.difficulty)).set("half", Json::of(set.halfMin))
         .set("sound", Json::of(set.sound ? 1 : 0)).set("vib", Json::of(set.vibrate ? 1 : 0)).set("hints", Json::of(set.hints ? 1 : 0)).set("side", Json::of(set.userSide))
-        .set("camMode", Json::of(set.camMode)).set("quality", Json::of(set.quality)).set("speed", Json::of(set.gameSpeed)).set("fps", Json::of(set.showFps ? 1 : 0))
+        .set("camMode", Json::of(set.camMode)).set("quality", Json::of(set.quality)).set("speed", Json::of(set.gameSpeed)).set("fps", Json::of(set.showFps ? 1 : 0)).set("assist", Json::of(set.assist ? 1 : 0))
         .set("lastHome", Json::of((double)set.lastHome)).set("lastAway", Json::of((double)set.lastAway)).set("lastLeague", Json::of((double)set.lastLeague));
     std::string s = j.dump();
     plat::writeFile(plat::storageDir() + "/settings.json", s.data(), s.size());
@@ -116,9 +117,11 @@ void App::startMatch(bool tr) {
     match->skel = &ar.asset.skel;
     static const float diffs[4] = {0.15f, 0.45f, 0.72f, 0.95f};
     match->difficulty = diffs[std::max(0, std::min(3, set.difficulty))];
-    int ut = tr ? 0 : set.userSide;
+    int ut = tr ? 0 : (set.userSide == 2 ? -1 : set.userSide);   // 2: iki takım da yapay zekâ (izleme)
+    watchMul = 1;
     // oyun hızı simülasyonu hızlandırır; devrenin gerçek süresi seçilen dakika kalır
     match->init(&teamA, &teamB, ut, set.halfMin * 60.0f * speedMul(), (uint32_t)(plat::timeSec() * 1000));
+    match->assist = set.assist;
     if (tr) {
         match->trainingMode = true;
         for (int i = 1; i < NPL; i++) { match->pl[NPL + i].sentOff = true; match->pl[NPL + i].pos = vec2(-30 + i * 3.0f, pitch::HW + 9); }
@@ -252,7 +255,7 @@ void App::stepMatch(float dt) {
             replayAngle = rand() % 2;
         }
     }
-    simAcc += dt * speedMul();
+    simAcc += dt * speedMul() * (m.userTeam < 0 ? (float)watchMul : 1.0f);
     int n = 0;
     UserInput in = buildInput(dt);
     while (simAcc >= SIM_DT && n < 9) {
@@ -576,8 +579,18 @@ void App::drawSelect() {
         ui.text(1, rc.x + rc.w * 0.5f + 3 * u, rc.y + 3 * u, 19 * u, strf("%d DK", halves[i]), on ? INK : TXT, AL_CENTER);
         if (ui.clicked(rc)) { set.halfMin = halves[i]; saveSettings(); }
     }
+    // mod: kullanıcı oynar ya da iki yapay zekâyı izler
+    ui.text(0, x0, 304 * u, 12 * u, "MOD", MUT);
+    const char* mn[2] = {"OYNA", "İZLE (YZ - YZ)"};
+    for (int i = 0; i < 2; i++) {
+        Rect rc(x0 + i * 104 * u, 320 * u, i == 0 ? 96 * u : 150 * u, 28 * u);
+        bool on = (set.userSide == 2) == (i == 1);
+        ui.para(rc, 7 * u, on ? ACC : withA(INK2, 0.95f));
+        ui.text(1, rc.x + rc.w * 0.5f + 3 * u, rc.y + 3 * u, 19 * u, mn[i], on ? INK : TXT, AL_CENTER);
+        if (ui.clicked(rc)) { set.userSide = i == 1 ? 2 : (set.userSide == 2 ? 0 : set.userSide); saveSettings(); }
+    }
     bool ok = teamReady(0) && teamReady(1);
-    if (button(Rect(x1 - 250 * u, H - 72 * u, 240 * u, 50 * u), ok ? "MAÇA BAŞLA" : "YÜKLENİYOR", 1, ok)) startMatch(false);
+    if (button(Rect(x1 - 250 * u, H - 72 * u, 240 * u, 50 * u), ok ? (set.userSide == 2 ? "MAÇI İZLE" : "MAÇA BAŞLA") : "YÜKLENİYOR", 1, ok)) startMatch(false);
     ui.text(0, x0, H - 52 * u, 12 * u, "Kontrol: sol başparmak yön, sağda Şut / Pas / Ara pas / Orta / Depar / Çalım. Klavye ve gamepad desteklenir.", withA(MUT, 0.8f), AL_LEFT, x1 - x0 - 270 * u);
     if (pickerSide >= 0) drawPicker();
 }
@@ -820,6 +833,11 @@ void App::drawMatchHUD() {
         float bw = 150 * u, bh = 26 * u;
         Rect cr(W - std::max(insetR, 0) - 52 * u - bw, 11 * u, bw, bh);
         if (button(cr, std::string("KAMERA: ") + CAM_NAMES[set.camMode])) { set.camMode = (set.camMode + 1) % CAM_COUNT; cam.mode = set.camMode; saveSettings(); }
+        if (m.userTeam < 0) {   // izleme modu: maç hızı
+            Rect sr(cr.x - 96 * u, 11 * u, 88 * u, bh);
+            if (button(sr, strf("HIZ: %dx", watchMul), 1)) watchMul = watchMul == 1 ? 2 : (watchMul == 2 ? 4 : 1);
+            ui.text(0, x0, 48 * u, 12 * u, "İZLEME: iki takım da yapay zekâ", withA(TXT, 0.8f));
+        }
     }
     // duraklat
     if (paused) {
@@ -841,12 +859,13 @@ void App::drawControls() {
     Match& m = *match;
     bool attack = (m.ball.owner >= 0 && m.pl[m.ball.owner].team == m.userTeam) || (m.phase == PH_SETPIECE && m.restartTeam == m.userTeam) || m.ball.owner < 0 && m.ball.lastTeam == m.userTeam;
     // joystick
-    if (joyPtr >= 0) {
+    if (m.userTeam < 0) {}
+    else if (joyPtr >= 0) {
         ui.circle(joyBase, 52 * u, withA(TXT, 0.18f), 3 * u);
         vec2 d = joyCur - joyBase;
         if (length(d) > 52 * u) d = normalize(d) * 52 * u;
         ui.circle(joyBase + d, 24 * u, withA(TXT, 0.5f));
-    } else if (set.hints) {
+    } else if (set.hints && m.userTeam >= 0) {
         vec2 c(std::max(90 * u, insetL + 80 * u), H - 90 * u);
         ui.circle(c, 52 * u, withA(TXT, 0.08f), 2 * u);
         ui.circle(c, 22 * u, withA(TXT, 0.12f));
@@ -855,6 +874,7 @@ void App::drawControls() {
         TouchBtn& b = btn[i];
         const char* lbl = attack ? b.label : b.labelDef;
         if (i == 3 && !attack) continue;
+        if (m.userTeam < 0 && i != 6) continue;   // izleme modu: oyun düğmeleri yok
         bool big = i == 0;
         vec4 fill = b.down ? withA(ACC, 0.85f) : withA(INK, 0.45f);
         vec4 ring = i == 0 ? withA(ACC, 0.9f) : withA(TXT, 0.55f);
@@ -929,9 +949,9 @@ void App::drawSettings() {
     struct Opt { const char* n; std::string v; };
     static const char* qn[4] = {"DÜŞÜK", "ORTA", "YÜKSEK", "OTOMATİK"};
     static const char* sp[3] = {"NORMAL", "HIZLI", "ÇOK HIZLI"};
-    Opt opts[7] = {{"KAMERA", CAM_NAMES[set.camMode]}, {"GRAFİK", qn[set.quality]}, {"OYUN HIZI", sp[set.gameSpeed]}, {"FPS GÖSTER", set.showFps ? "AÇIK" : "KAPALI"},
-                   {"SES", set.sound ? "AÇIK" : "KAPALI"}, {"TİTREŞİM", set.vibrate ? "AÇIK" : "KAPALI"}, {"İPUÇLARI", set.hints ? "AÇIK" : "KAPALI"}};
-    for (int i = 0; i < 7; i++) {
+    Opt opts[8] = {{"KAMERA", CAM_NAMES[set.camMode]}, {"GRAFİK", qn[set.quality]}, {"OYUN HIZI", sp[set.gameSpeed]}, {"FPS GÖSTER", set.showFps ? "AÇIK" : "KAPALI"},
+                   {"YARDIM", set.assist ? "AÇIK" : "KAPALI"}, {"SES", set.sound ? "AÇIK" : "KAPALI"}, {"TİTREŞİM", set.vibrate ? "AÇIK" : "KAPALI"}, {"İPUÇLARI", set.hints ? "AÇIK" : "KAPALI"}};
+    for (int i = 0; i < 8; i++) {
         int col = i / 4, row = i % 4;
         float x = x0 + col * 330 * u, y = 64 * u + row * 44 * u;
         ui.text(1, x, y + 5 * u, 20 * u, opts[i].n, TXT);
@@ -940,9 +960,10 @@ void App::drawSettings() {
             if (i == 1) { set.quality = (set.quality + 1) % 4; perfScale = 1.0f; }
             if (i == 2) set.gameSpeed = (set.gameSpeed + 1) % 3;
             if (i == 3) set.showFps = !set.showFps;
-            if (i == 4) { set.sound = !set.sound; audio.enabled = set.sound; if (!set.sound) audio.stopAll(); else audio.setCrowd(0.25f, 0); }
-            if (i == 5) set.vibrate = !set.vibrate;
-            if (i == 6) set.hints = !set.hints;
+            if (i == 4) { set.assist = !set.assist; if (match) match->assist = set.assist; }
+            if (i == 5) { set.sound = !set.sound; audio.enabled = set.sound; if (!set.sound) audio.stopAll(); else audio.setCrowd(0.25f, 0); }
+            if (i == 6) set.vibrate = !set.vibrate;
+            if (i == 7) set.hints = !set.hints;
             saveSettings();
         }
     }

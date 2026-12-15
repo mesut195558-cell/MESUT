@@ -115,8 +115,8 @@ void Match::aiTeam(int t) {
             continue;
         }
         if (passReceiver == p.id && loose && ball.lastTeam == t) {
-            p.moveTarget = ballAt(ball, 0.5f);
-            p.moveSpeed = p.maxSpeed() * 0.9f;
+            p.moveTarget = receivePoint(p);
+            p.moveSpeed = p.maxSpeed() * 0.95f;
             continue;
         }
         if (p.decisionT > 0 && p.id != presser) continue;
@@ -433,6 +433,14 @@ void Match::aiGoalkeeper(Player& gk) {
     gk.moveTarget = tgt;
     gk.moveSpeed = 4.5f;
     gk.proc = db < 30 ? P_GK_READY : P_NONE;
+    // geri pas: kaleci topu karşılamaya gider (ceza sahası dışında da)
+    if (ball.owner < 0 && passReceiver == gk.id && ball.lastTeam == t) {
+        gk.moveTarget = receivePoint(gk);
+        gk.moveSpeed = gk.maxSpeed();
+        gk.hasFaceTarget = true; gk.faceTarget = bp;
+        gk.proc = P_NONE;
+        return;
+    }
     // kendi ceza sahasında serbest topu al
     if (ball.owner < 0 && pitch::inPenaltyBox(bp, sdir)) {
         bool backPass = ball.lastTeam == t && ball.lastTouch != gk.id && lastKicker == ball.lastTouch;

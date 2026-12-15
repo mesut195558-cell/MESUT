@@ -176,6 +176,29 @@ int Match::nearestToBall(int team, bool exGK) const {
     return best;
 }
 
+vec2 Match::receivePoint(const Player& p) const {
+    vec2 b = xz(ball.pos), v(ball.vel.x, ball.vel.z);
+    float s = length(v);
+    if (s < 0.3f) return b;
+    vec2 d = v / s;
+    // havadaki top yere inene kadar düz gider (kaba ama yeterli)
+    float tLand = 0;
+    float h = ball.pos.y - BALL_R;
+    if (h > 0.4f || ball.vel.y > 1.0f) tLand = (ball.vel.y + std::sqrt(std::max(0.0f, ball.vel.y * ball.vel.y + 2.0f * G * h))) / G;
+    float spd = p.maxSpeed();
+    float tStop = tLand + s / 0.9f;
+    for (float t = 0.08f; t < 4.0f; t += 0.04f) {
+        float tg = std::max(0.0f, t - tLand);
+        float dist = t <= tLand ? s * t * 0.97f : s * tLand * 0.97f + s * tg - 0.45f * tg * tg;
+        if (t > tStop) dist = s * tLand * 0.97f + s * s / 0.9f * 0.5f;
+        vec2 bt = b + d * dist;
+        bt.x = clampf(bt.x, -HL - 1.0f, HL + 1.0f); bt.y = clampf(bt.y, -HW - 1.0f, HW + 1.0f);
+        float reach = length(bt - p.pos) / spd + 0.12f;
+        if (t >= tLand * 0.85f && reach <= t) return bt;
+    }
+    return b + d * std::min(30.0f, s * s / 0.9f * 0.5f);
+}
+
 float Match::lineReadErr(const Player& p) const {
     // yavaş değişen, oyuncuya özgü algı hatası: dikkat (vizyon + soğukkanlılık) düştükçe büyür
     float focus = 0.5f * (p.info->a.vision + p.info->a.composure);
@@ -354,7 +377,8 @@ void Match::doKick(Player& p) {
         }
     }
     // kullanıcının takımı pas verdiyse kontrol alıcıya geçer
-    if (userTeam == p.team && k.receiver >= 0 && k.type != K_SHOT) { controlled = k.receiver; autoSwitchCooldown = 0.6f; }
+    // pas alıcısı kullanıcıya geçer (kaleci hariç: geri pası kaleci kendisi karşılar)
+    if (userTeam == p.team && k.receiver >= 0 && k.type != K_SHOT && pl[k.receiver].idx != 0) { controlled = k.receiver; autoSwitchCooldown = 0.6f; }
     if (phase == PH_SETPIECE) { dbgSetT[restart] += phaseT; dbgSetN[restart]++; phase = PH_PLAY; phaseT = 0; }
 }
 
@@ -613,7 +637,7 @@ void Match::stepGK(Player& gk) {
     if (gk.state != S_MOVE) return;
     // tehlikeli şut algıla
     vec3 bv = ball.vel;
-    if (ball.owner < 0 && bv.x * sdir > 6.0f && ball.lastTeam != t) {
+    if (ball.owner < 0 && bv.x * sdir > (ball.lastTeam == t ? 3.0f : 6.0f)) {   // kendi takımının topu kaleye gidiyorsa da
         float gx = gk.pos.x;
         float tt = (gx - ball.pos.x) / bv.x;
         if (tt > 0.05f && tt < 1.6f) {
@@ -716,6 +740,7 @@ void Match::ballControl() {
         if (!(p.state == S_MOVE || p.state == S_SKILL || p.state == S_RECOVER)) continue;
         float d = length(bp - p.pos);
         float reach = 0.72f + 0.18f * p.info->a.agility;
+        if (id == passReceiver && ball.lastTeam == p.team) reach += 0.2f;
         float h = ball.pos.y - BALL_R;
         if (h > 1.3f) continue;
         if (h > 0.55f) reach *= 0.75f;
@@ -727,6 +752,9 @@ void Match::ballControl() {
     float rel = length(vh - p.vel) + std::fabs(ball.vel.y) * 0.5f;
     float ctrl = p.info->a.control;
     float limit = 8.0f + 16.0f * ctrl;
+    bool intended = p.id == passReceiver && ball.lastTeam == p.team;
+    if (intended) limit = std::max(limit, 16.0f) + (assist && p.team == userTeam ? 4.0f : 0.0f);
+    if (p.idx == 0 && ball.lastTeam == p.team) limit = std::max(limit, 22.0f);   // kaleci geri pası kaçırıp gol yemesin
     // ofsayt ve pas istatistiği
     int prevTeam = ball.lastTeam;
     auto onTouch = [&]() {
@@ -1083,6 +1111,16 @@ void Match::handleUser(const UserInput* in) {
     p.wishVel = mv * (in->sprint ? maxS : runS);
     bool walkingToSpot = phase == PH_SETPIECE && p.id == taker;
     if (!walkingToSpot) { p.hasFaceTarget = false; p.useTarget = false; }
+    // yardımlı top alma: pas bu oyuncuya geliyorsa ve kullanıcı yön vermiyorsa topu karşılamaya kendisi koşar
+    if (assist && phase == PH_PLAY && passReceiver == p.id && ball.owner < 0 && ball.lastTeam == userTeam && length(mv) < 0.35f) {
+        vec2 tgt = receivePoint(p);
+        vec2 to = tgt - p.pos;
+        float d = length(to);
+        float sp = std::min(maxS, std::max(1.5f, d * 2.6f));
+        p.wishVel = d > 0.15f ? to / d * sp : vec2();
+        p.sprint = d > 4.0f;
+        p.hasFaceTarget = true; p.faceTarget = xz(ball.pos);
+    }
     bool hasBall = ball.owner == p.id;
     vec2 aimDir = length(mv) > 0.2f ? normalize(mv) : dirFromAngle(p.facing);
     // oyuncu değiştir
@@ -1209,10 +1247,11 @@ int Match::passTarget(const Player& p, vec2 aim, bool through) const {
         float dl = length(d);
         if (dl < 2.0f || dl > 55.0f) continue;
         float ang = std::acos(clampf(dot(d / dl, aim), -1, 1));
-        if (ang > 0.95f) continue;
+        bool help = assist && p.team == userTeam;   // yardımda daha geniş arama konisi
+        if (ang > (help ? 1.25f : 0.95f)) continue;
         float s = -ang * 22.0f - dl * 0.12f;
         if (through) s += attX(p.team, q.pos) * 0.15f;
-        if (i == 0) s -= 8;
+        if (i == 0) s -= help ? 14 : 8;   // kaleciye yalnız açıkça geri yönde
         if (s > bs) { bs = s; best = q.id; }
     }
     return best;
