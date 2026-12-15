@@ -18,6 +18,22 @@ adb shell settings put global hide_error_dialogs 1
 adb shell setprop debug.saha.maxh 540
 timeout 180 adb install -r -g "$APK" > "$OUT/install.txt" 2>&1
 log "kurulum: $(tail -1 "$OUT/install.txt")"
+# Bölme: önce özellikler kapalı açılış, sonra tek tek açılarak (emülatör çökerse hangi adımda olduğu görülür)
+bisect() {   # $1 ad, $2 nopost, $3 nologo
+  timeout 20 adb shell am force-stop $PKG
+  timeout 10 adb shell setprop debug.saha.nopost $2
+  timeout 10 adb shell setprop debug.saha.nologo $3
+  timeout 20 adb logcat -c
+  timeout 60 adb shell am start -n $PKG/android.app.NativeActivity > /dev/null 2>&1
+  sleep 25
+  shot "b_$1"; alive "bölme $1 (nopost=$2 nologo=$3)"
+}
+bisect 1_ikisi_kapali 1 1
+bisect 2_logo_acik 1 0
+bisect 3_ara_tampon_acik 0 1
+timeout 20 adb shell am force-stop $PKG
+timeout 10 adb shell setprop debug.saha.nopost 0
+timeout 10 adb shell setprop debug.saha.nologo 0
 adb logcat -c
 timeout 60 adb shell am start -n $PKG/android.app.NativeActivity > "$OUT/start.txt" 2>&1
 sleep 30

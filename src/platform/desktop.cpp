@@ -8,6 +8,7 @@
 #include <map>
 #include <thread>
 #include <mutex>
+#include <cctype>
 #include <cstdio>
 #include <sys/stat.h>
 #define STB_IMAGE_WRITE_IMPLEMENTATION
@@ -115,6 +116,12 @@ double timeSec() {
 void audioStart(AudioFill, void*) {}
 void audioPause(bool) {}
 int audioRate() { return 48000; }
+bool debugFlag(const char* name) {
+    std::string k = "SAHA_";
+    for (const char* c = name; *c; c++) k += (char)toupper(*c);
+    const char* v = getenv(k.c_str());
+    return v && v[0] == '1';
+}
 void vibrate(int) {}
 void requestQuit() {}
 void safeInsets(int& l, int& t, int& r, int& b) { l = 0; t = 0; r = 0; b = 0; }

@@ -25,7 +25,9 @@ double timeSec();
 using AudioFill = void (*)(int16_t* out, int frames, void* user);
 void audioStart(AudioFill fill, void* user);
 void audioPause(bool paused);
-int audioRate();   // gerçek örnekleme hızı
+int audioRate();
+// test bayrağı: Android'de debug.saha.<ad> özelliği, masaüstünde SAHA_<AD> ortam değişkeni
+bool debugFlag(const char* name);   // gerçek örnekleme hızı
 
 void vibrate(int ms);
 void requestQuit();

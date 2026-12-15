@@ -409,6 +409,7 @@ void DataManager::decodeLogo(int64_t id, const std::vector<uint8_t>& png) {
 }
 
 unsigned DataManager::logo(int64_t id, const std::string& url) {
+    if (plat::debugFlag("nologo")) return 0;
     auto it = logos.find(id);
     if (it != logos.end()) return it->second;
     int st = logoState[id];

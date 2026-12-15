@@ -239,6 +239,11 @@ double timeSec() {
 }
 void audioStart(AudioFill fill, void* user) { aFill = fill; aUser = user; if (!aStream) openAudio(); }
 int audioRate() { return aRate; }
+bool debugFlag(const char* name) {
+    char v[PROP_VALUE_MAX] = {0};
+    std::string k = std::string("debug.saha.") + name;
+    return __system_property_get(k.c_str(), v) > 0 && v[0] == '1';
+}
 void audioPause(bool p) {
     if (!aStream) return;
     if (p) AAudioStream_requestPause(aStream); else AAudioStream_requestStart(aStream);

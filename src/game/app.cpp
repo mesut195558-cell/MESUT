@@ -20,7 +20,7 @@ bool App::init() {
     if (!anim.load(ar.asset.skel)) { LOGI("animasyon yüklenemedi"); return false; }
     if (!ui.init(fUI, fDisp)) { LOGI("arayüz başlatılamadı"); return false; }
     mv.init(&r, &ar);
-    post.init();
+    if (!plat::debugFlag("nopost")) post.init(); else post.disable();
     if (const char* q = getenv("SAHA_QUALITY")) set.quality = atoi(q);
     loadSettings();
     audio.enabled = set.sound;

@@ -15,6 +15,7 @@ struct PostParams {
 class ScenePipeline {
 public:
     bool init();
+    void disable() { failed = true; }
     // sahne hedefini hazırla ve bağla (boyut değiştiyse yeniden kurar); false: doğrudan ekrana çiz
     bool begin(int sw, int sh, int samples);
     // sahneyi çöz, parlamayı hesapla, hedef çerçeve tamponuna (W×H) birleştir
