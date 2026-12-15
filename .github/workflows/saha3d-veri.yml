@@ -1,0 +1,38 @@
+name: Saha 3D canlı veri testi
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  veri:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Mesa (yazılım GLES)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libegl1 libgles2 libegl-mesa0 libgl1-mesa-dri
+
+      - name: Masaüstü test aracı
+        run: ./build_desktop.sh
+
+      - name: Canlı SStats ile arayüz akışı
+        run: |
+          mkdir -p sonuc/ekran kayit
+          SAHA_LIVE=1 SAHA_RECORD=kayit ./build/saha_desktop ui sonuc/ekran > sonuc/log.txt 2>&1 || true
+          tar czf sonuc/kayit.tgz kayit
+          ls -la sonuc sonuc/ekran
+
+      - name: Sonucu saha3d-veri dalına koy
+        if: always()
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p sonuc && cd sonuc
+          git init -q -b saha3d-veri
+          git add -A
+          git -c user.name="github-actions" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "canlı veri ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" saha3d-veri

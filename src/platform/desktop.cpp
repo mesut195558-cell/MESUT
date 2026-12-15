@@ -7,6 +7,8 @@
 #include <fstream>
 #include <map>
 #include <thread>
+#include <mutex>
+#include <cstdio>
 #include <sys/stat.h>
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "../../third_party/stb_image_write.h"
@@ -36,11 +38,15 @@ bool writeFile(const std::string& path, const void* data, size_t n) {
 bool readAsset(const std::string& name, std::vector<uint8_t>& out) { return readFile(gAssetDir + "/" + name, out); }
 std::string storageDir() { mkdir(gStorage.c_str(), 0755); return gStorage; }
 
-// Sahte HTTP: URL -> tests/mock altındaki dosya (yol ve sorgu dosya adına çevrilir)
+// Sahte HTTP: URL -> tests/mock altındaki dosya (yol ve sorgu dosya adına çevrilir).
+// SAHA_LIVE=1 ise curl ile gerçek istek yapılır; SAHA_RECORD=klasör ise yanıtlar aynı adlarla kaydedilir.
 struct Req { int status; std::vector<uint8_t> body; double readyAt; };
 static std::map<int, Req> reqs;
+static std::mutex reqMtx;
 static int nextId = 1;
-int httpGet(const std::string& url, const Headers&) {
+static bool gLive = false;
+static std::string gRecord;
+static std::string mockKey(const std::string& url) {
     std::string key = url;
     size_t p = key.find("://");
     if (p != std::string::npos) key = key.substr(p + 3);
@@ -54,15 +60,45 @@ int httpGet(const std::string& url, const Headers&) {
     }
     while (!key.empty() && (key.back() == '&' || key.back() == '?')) key.pop_back();
     for (char& c : key) if (c == '/' || c == '?' || c == '&' || c == '=' || c == ':') c = '_';
+    if (key.size() > 200) key = key.substr(0, 120) + strf("_%08x", (unsigned)std::hash<std::string>()(key));
+    return key;
+}
+int httpGet(const std::string& url, const Headers& headers) {
+    std::string key = mockKey(url);
+    std::lock_guard<std::mutex> lk(reqMtx);
+    int id = nextId++;
+    if (gLive) {
+        reqs[id] = Req{0, {}, 1e30};
+        std::thread([id, url, headers, key]() {
+            std::string cmd = "curl -s -L -m 30 -w '\\n%{http_code}'";
+            for (auto& h : headers) cmd += " -H '" + h.first + ": " + h.second + "'";
+            cmd += " '" + url + "'";
+            std::vector<uint8_t> out;
+            if (FILE* f = popen(cmd.c_str(), "r")) {
+                uint8_t buf[65536]; size_t n;
+                while ((n = fread(buf, 1, sizeof buf, f)) > 0) out.insert(out.end(), buf, buf + n);
+                pclose(f);
+            }
+            int status = -1;
+            size_t nl = out.size();
+            while (nl > 0 && out[nl - 1] != '\n') nl--;
+            if (nl > 0) { status = atoi(std::string(out.begin() + nl, out.end()).c_str()); out.resize(nl - 1); }
+            if (!gRecord.empty() && status == 200) writeFile(gRecord + "/" + key, out.data(), out.size());
+            LOGI("canlı %d %s (%zu bayt)", status, key.c_str(), out.size());
+            std::lock_guard<std::mutex> lk2(reqMtx);
+            reqs[id] = Req{status, std::move(out), 0};
+        }).detach();
+        return id;
+    }
     Req r;
     r.readyAt = timeSec() + 0.05;
     if (readFile(gMockDir + "/" + key, r.body)) r.status = 200;
     else { r.status = 404; LOGI("mock yok: %s", key.c_str()); }
-    int id = nextId++;
     reqs[id] = r;
     return id;
 }
 bool httpPoll(int id, int& status, std::vector<uint8_t>& body) {
+    std::lock_guard<std::mutex> lk(reqMtx);
     auto it = reqs.find(id);
     if (it == reqs.end()) { status = -1; return true; }
     if (timeSec() < it->second.readyAt) return false;
@@ -127,6 +163,8 @@ void offSave(Offscreen* o, const std::string& p) { o->save(p); }
 int main(int argc, char** argv) {
     if (const char* a = getenv("SAHA_ASSETS")) gAssetDir = a;
     if (const char* m = getenv("SAHA_MOCK")) gMockDir = m;
+    if (getenv("SAHA_LIVE")) plat::gLive = true;
+    if (const char* r = getenv("SAHA_RECORD")) { plat::gRecord = r; mkdir(r, 0755); }
     if (!initEGL()) { LOGI("EGL başlatılamadı"); return 1; }
     return runDesktopTests(argc, argv, makeOff);
 }
