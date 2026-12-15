@@ -1,3 +1,6 @@
+#include "../src/game/data.h"
+#include <thread>
+#include <chrono>
 #include <cstdio>
 // Masaüstü testleri: sahneleri çizip PNG kaydeder, simülasyon testlerini koşar
 #include "../src/gfx/renderer.h"
@@ -171,6 +174,70 @@ static void simMatches(int n, float halfLen) {
     }
     LOGI("ORTALAMA/maç: gol %.2f şut %.1f isabet %.1f pas %.0f (%%%.0f) faul %.1f korner %.1f ofsayt %.1f sarı %.1f kırmızı %.2f kurtarış %.1f",
          totG / (float)n, totS / (float)n, totOT / (float)n, totP / (float)n, 100.0f * totPO / std::max(1, totP), totF / (float)n, totC / (float)n, totO / (float)n, totY / (float)n, totR / (float)n, totSv / (float)n);
+}
+
+
+// Güç farkı testi: A takımı rA, B takımı rB reytingli; güçlü takım sırayla ev ve deplasmanda
+static void strengthTest(int n, float halfLen, float rA, float rB) {
+    Skeleton sk; if (!loadSkeleton(sk)) return;
+    AnimLib lib; if (!lib.load(sk)) return;
+    auto teams = builtinTeams();
+    int gf = 0, ga = 0, w = 0, d = 0, l = 0, sf = 0, sa = 0, of = 0, oa = 0, pf = 0, pfo = 0, pa = 0, pao = 0; float poss = 0;
+    for (int m = 0; m < n; m++) {
+        TeamInfo A = teams[0], B = teams[1];
+        Rng r(77 + m);
+        for (auto* T : {&A, &B})
+            for (size_t i = 0; i < T->squad.size(); i++) {
+                PlayerInfo& p = T->squad[i];
+                p.rating = (T == &A ? rA : rB) + r.normal() * 2.5f;
+                derivePlayer(p, (uint32_t)(1000 * m + i + (T == &A ? 0 : 500)));
+            }
+        bool aHome = (m % 2) == 0;
+        TeamInfo h = aHome ? A : B, a = aHome ? B : A;
+        applyKits(h, false, nullptr); applyKits(a, true, &h);
+        Match* mt = new Match();
+        mt->anim = &lib; mt->skel = &sk;
+        mt->init(&h, &a, -1, halfLen, 5000 + m);
+        int steps = 0;
+        while (mt->phase != PH_FULLTIME && steps < 60 * 60 * 30) {
+            mt->step(nullptr);
+            if (mt->phase == PH_HALFTIME && mt->phaseT > 0.5f) { mt->phase = PH_KICKOFF; mt->phaseT = 0; }
+            steps++;
+        }
+        int ia = aHome ? 0 : 1;
+        int g1 = mt->score[ia], g2 = mt->score[1 - ia];
+        gf += g1; ga += g2; w += g1 > g2; d += g1 == g2; l += g1 < g2;
+        sf += mt->stats[ia].shots; sa += mt->stats[1 - ia].shots; poss += mt->stats[ia].possession;
+        of += mt->stats[ia].onTarget; oa += mt->stats[1 - ia].onTarget; pf += mt->stats[ia].passes; pfo += mt->stats[ia].passesOk; pa += mt->stats[1 - ia].passes; pao += mt->stats[1 - ia].passesOk;
+        LOGI("maç %d: güçlü (%s) %d - %d zayıf | şut %d-%d top %%%.0f pas %d/%d - %d/%d kapma %d-%d isabet %d-%d", m + 1, aHome ? "ev" : "dep", g1, g2, mt->stats[ia].shots, mt->stats[1 - ia].shots, mt->stats[ia].possession * 100,
+             mt->stats[ia].passesOk, mt->stats[ia].passes, mt->stats[1 - ia].passesOk, mt->stats[1 - ia].passes, mt->stats[ia].tackles, mt->stats[1 - ia].tackles, mt->stats[ia].onTarget, mt->stats[1 - ia].onTarget);
+        delete mt;
+    }
+    LOGI("GÜÇ %.0f vs %.0f: ort. gol %.2f - %.2f, şut %.1f - %.1f, isabet %.1f - %.1f, pas %%%.0f - %%%.0f, top %%%.0f, G/B/M %d/%d/%d", rA, rB, gf / (float)n, ga / (float)n, sf / (float)n, sa / (float)n,
+         of / (float)n, oa / (float)n, 100.0f * pfo / std::max(1, pf), 100.0f * pao / std::max(1, pa), poss * 100 / n, w, d, l);
+}
+
+
+// Takım gücü: kayıtlı gerçek verilerle (SAHA_MOCK) yükleyip reytingleri yazdır
+static void teamPower() {
+    DataManager dm;
+    dm.init("test");
+    int64_t ids[3] = {645, 611, 996};
+    for (auto id : ids) { TeamRef r; r.id = id; r.name = strf("takım %lld", (long long)id); dm.loadTeam(r, true); }
+    for (int i = 0; i < 400; i++) {
+        dm.update();
+        bool done = true;
+        for (auto id : ids) if (dm.teamState[id] == LS_LOADING) done = false;
+        if (done) break;
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+    for (auto id : ids) {
+        auto it = dm.teams.find(id);
+        if (it == dm.teams.end()) { LOGI("takım %lld yüklenemedi (%d)", (long long)id, (int)dm.teamState[id]); continue; }
+        LOGI("takım %lld: güç %.1f, ilk 11 reyting: %.0f %.0f %.0f %.0f %.0f %.0f %.0f %.0f %.0f %.0f %.0f", (long long)id, it->second.strength(),
+             it->second.squad[0].rating, it->second.squad[1].rating, it->second.squad[2].rating, it->second.squad[3].rating, it->second.squad[4].rating,
+             it->second.squad[5].rating, it->second.squad[6].rating, it->second.squad[7].rating, it->second.squad[8].rating, it->second.squad[9].rating, it->second.squad[10].rating);
+    }
 }
 
 // Maç içi ekran görüntüleri (YZ-YZ), farklı kamera yakınlıkları
@@ -631,6 +698,8 @@ int runDesktopTests(int argc, char** argv, Offscreen* (*makeOff)(int, int)) {
     if (cmd == "cams") camFlow(makeOff, out);
     if (cmd == "perf") perfTest(makeOff, argc > 2 ? atoi(argv[2]) : 1280, argc > 3 ? atoi(argv[3]) : 576, argc > 4 ? atoi(argv[4]) : 10);
     if (cmd == "ui2") uiFlow2(makeOff, out);
+    if (cmd == "takimguc") teamPower();
+    if (cmd == "guc") strengthTest(argc > 2 ? atoi(argv[2]) : 6, argc > 3 ? (float)atof(argv[3]) : 300.0f, argc > 4 ? (float)atof(argv[4]) : 90.0f, argc > 5 ? (float)atof(argv[5]) : 62.0f);
     if (cmd == "sim") simMatches(argc > 2 ? atoi(argv[2]) : 4, argc > 3 ? (float)atof(argv[3]) : 300.0f);
     return 0;
 }

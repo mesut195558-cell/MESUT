@@ -65,7 +65,7 @@ private:
     std::map<int64_t, std::string> logoUrls;
     std::map<int64_t, std::vector<uint8_t>> logoParts;   // parça parça inen logolar
     // takım yükleme ara durumu
-    struct TeamJob { TeamRef ref; std::vector<int64_t> games; std::string gameJson; double glicko = 0; std::string playersJson; };
+    struct TeamJob { TeamRef ref; std::vector<int64_t> games; std::string gameJson; double glicko = 0; std::string playersJson; float level = 0; std::string league; };
     std::map<int64_t, TeamJob> jobs;
     std::map<int64_t, std::vector<GameRef>> dayAcc;   // sayfa sayfa gelen bülten
     void send(int kind, int64_t key, int step, const std::string& path);

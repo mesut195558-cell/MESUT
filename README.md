@@ -3,7 +3,7 @@
 Telefon için yazılmış, tarayıcı veya WebView kullanmayan yerel bir futbol oyunu. Kendi motoru var:
 C++17, OpenGL ES 3.0, Android NativeActivity (Java kodu yok), AAudio ses, JNI üzerinden HTTPS.
 
-## Durum (kilometre taşı 2 — sürüm 1.5)
+## Durum (kilometre taşı 2 — sürüm 1.6)
 
 Çalışan ve masaüstü test aracında denenmiş olanlar:
 
@@ -58,7 +58,13 @@ C++17, OpenGL ES 3.0, Android NativeActivity (Java kodu yok), AAudio ses, JNI ü
 - Maç öncesi stadyum girişi, skor tabelası ve saat, gol tekrarı (iki sinematik açı),
   maç sonu istatistikleri, ayarlar (zorluk, devre süresi, kamera, ses, titreşim)
 
-Yapay zekâ maçı ortalaması (masaüstü test, 6 maç): 2.7 gol, 13 şut, 4.8 kaleci kurtarışı.
+Takım gücü: takımın kendi liginin düzeyi (ör. Premier League 82, La Liga 80, Süper Lig 72, bilinmeyen alt lig 57–61)
++ SStats Glicko puanının o ligdeki yeri. Oyuncu reytingi bundan ve son maç notundan çıkar; nitelikler reytinge göre
+geniş aralıkta dağılır. Güç farkı maçı belirler: pas, şut ve ilk dokunuş hatası, kaleci, karar kalitesi, oyun anlayışı
+(güçlü takım önde baskı ve ileri oyun, zayıf takım geride blok).
+
+Güç testi (yapay zekâ–yapay zekâ, 60 maç, 2×5 dk): 93'e 63 → ort. 2.5–0.2, %90 galibiyet; 88'e 70 → 2.4–0.2;
+75'e 75 → 1.3–1.2 (dengeli). Varsayılan kamera (YAYIN) tribünde sabit TV kamerası gibi topu döndürerek izler.
 
 Bilinen sınırlar:
 

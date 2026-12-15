@@ -84,6 +84,39 @@ static int leaguePriority(const std::string& country, const std::string& name) {
     return 99;
 }
 
+// Ligin ortalama takım gücü (reyting ölçeği). Takım gücü = lig düzeyi + Glicko farkı.
+static bool cupName(const std::string& n) {
+    static const char* c[] = {"Cup", "Copa", "Coupe", "Pokal", "Coppa", "Kupa", "Taça", "Taca", "Beker", "Champions", "Europa", "Conference", "Libertadores",
+                              "Sudamericana", "Friendl", "Super Cup", "Supercopa", "Supercoppa", "Shield", "Trophy", "Play-off", "Playoff"};
+    for (auto s : c) if (n.find(s) != std::string::npos) return true;
+    return false;
+}
+static float leagueLevel(const std::string& country, const std::string& name) {
+    struct L { const char* c; const char* n; float v; };
+    static const L ls[] = {
+        {"England", "Premier League", 82}, {"Spain", "La Liga", 80}, {"Spain", "LaLiga", 80}, {"Spain", "Primera Divisi", 80}, {"Germany", "2. Bundesliga", 69},
+        {"Germany", "Bundesliga", 79}, {"Italy", "Serie A", 79}, {"France", "Ligue 1", 77}, {"Portugal", "Primeira", 74}, {"Portugal", "Liga Portugal 2", 63},
+        {"Portugal", "Liga Portugal", 74}, {"Netherlands", "Eredivisie", 73}, {"Belgium", "Pro League", 71}, {"Turkey", "Süper Lig", 72}, {"Turkey", "Super Lig", 72},
+        {"Brazil", "Serie A", 74}, {"Argentina", "Liga Profesional", 72}, {"England", "Championship", 71}, {"Saudi", "Pro League", 70}, {"USA", "MLS", 69},
+        {"Mexico", "Liga MX", 70}, {"Scotland", "Premiership", 67}, {"Austria", "Bundesliga", 68}, {"Switzerland", "Super League", 67}, {"Greece", "Super League", 68},
+        {"Denmark", "Superliga", 67}, {"Czech", "Liga", 66}, {"Croatia", "HNL", 66}, {"Serbia", "Super Liga", 65}, {"Ukraine", "Premier League", 66},
+        {"Russia", "Premier League", 69}, {"Poland", "Ekstraklasa", 65}, {"Norway", "Eliteserien", 65}, {"Sweden", "Allsvenskan", 65}, {"Japan", "J1", 68},
+        {"South-Korea", "K League 1", 66}, {"Colombia", "Primera A", 66}, {"Chile", "Primera", 64}, {"Spain", "Segunda", 69}, {"Italy", "Serie B", 68},
+        {"France", "Ligue 2", 67}, {"Turkey", "1. Lig", 64}, {"England", "League One", 65}, {"England", "League Two", 61}, {"Netherlands", "Eerste", 62},
+        {"China", "Super League", 65}, {"Egypt", "Premier League", 63}, {"Morocco", "Botola", 63}, {"Qatar", "Stars League", 62}, {"United-Arab-Emirates", "Pro League", 62},
+        {"Australia", "A-League", 64}, {"Brazil", "Serie B", 66}, {"Argentina", "Primera Nacional", 63}, {"USA", "USL Championship", 60}, {"Israel", "Ligat", 63},
+        {"Cyprus", "1. Division", 63}, {"Romania", "Liga I", 64}, {"Hungary", "NB I", 63}, {"Slovakia", "Super Liga", 62}, {"Slovenia", "PrvaLiga", 61},
+        {"Bulgaria", "First League", 62}, {"World", "Champions League", 78}, {"Europe", "Champions League", 78}, {"World", "Europa League", 74},
+        {"Europe", "Europa League", 74}, {"World", "Conference League", 70}, {"Europe", "Conference League", 70},
+    };
+    for (auto& l : ls)
+        if (country.find(l.c) != std::string::npos && name.find(l.n) != std::string::npos) return l.v;
+    // bilinmeyen lig: alt lig işaretleri düzeyi düşürür
+    bool lower = name.find("2") != std::string::npos || name.find("Second") != std::string::npos || name.find("3") != std::string::npos ||
+                 name.find("Regional") != std::string::npos || name.find("Division") != std::string::npos;
+    return lower ? 57.0f : 61.0f;
+}
+
 // Gençlik, kadın, yedek, hazırlık vb. ligleri takım seçiminden çıkar
 static bool minorLeague(const std::string& n) {
     static const char* bad[] = {"U17", "U18", "U19", "U20", "U21", "U22", "U23", "Women", "Youth", "Reserve", "Summer", "Premier League 2",
@@ -220,7 +253,7 @@ void DataManager::loadTeam(const TeamRef& t, bool force) {
     if (teamState[t.id] == LS_LOADING || (teamState[t.id] == LS_READY && !force)) return;
     logoUrls[t.id] = t.logoUrl;
     std::string c;
-    if (!force && readCache(strf("team_%lld.json", (long long)t.id), c, 2 * 86400.0)) {
+    if (!force && readCache(strf("team3_%lld.json", (long long)t.id), c, 2 * 86400.0)) {
         TeamInfo ti;
         if (teamFromJson(Json::parse(c), ti)) {
             teams[t.id] = ti;
@@ -255,8 +288,12 @@ void DataManager::finishTeam(int64_t id) {
         if (r > 0) ratings[s["playerId"].i64()] = r;
     }
     // Glicko -> takım gücü (40..92)
-    float teamBase = 70.0f;
-    if (job.glicko > 100) teamBase = clampf(70.0f + ((float)job.glicko - 1500.0f) / 14.0f, 48.0f, 90.0f);
+    // takım gücü: lig düzeyi + ligdeki Glicko konumu (SStats); lig bilinmezse 66
+    float level = job.level > 0 ? job.level : 66.0f;
+    float teamBase = level;
+    if (job.glicko > 100) teamBase = level + clampf(((float)job.glicko - 1500.0f) / 18.0f, -14.0f, 14.0f);
+    teamBase = clampf(teamBase, 45.0f, 93.0f);
+    LOGI("takım gücü %s: lig %s (düzey %.0f), glicko %.0f -> %.1f", job.ref.name.c_str(), job.league.c_str(), level, job.glicko, teamBase);
     std::map<int64_t, std::pair<float, int>> heights;  // boy (m), yaş
     if (!job.playersJson.empty()) {
         Json pj = Json::parse(job.playersJson);
@@ -283,7 +320,7 @@ void DataManager::finishTeam(int64_t id) {
         if (x.p.pos != 'G' && x.p.pos != 'D' && x.p.pos != 'M' && x.p.pos != 'F') x.p.pos = 'M';
         x.p.sourceId = lp["playerId"].i64();
         float r = ratings.count(x.p.sourceId) ? ratings[x.p.sourceId] : 6.7f;
-        x.p.rating = clampf(teamBase + (r - 6.8f) * 7.0f, 42.0f, 94.0f);
+        x.p.rating = clampf(teamBase + (r - 6.8f) * 4.0f, 42.0f, 95.0f);
         auto hi = heights.find(x.p.sourceId);
         if (hi != heights.end()) { if (hi->second.first > 0) x.p.heightM = hi->second.first; x.p.age = hi->second.second; }
         std::string grid = lp["grid"].str();
@@ -324,7 +361,7 @@ void DataManager::finishTeam(int64_t id) {
     }
     teams[id] = t;
     teamState[id] = LS_READY;
-    writeCache(strf("team_%lld.json", (long long)id), teamToJson(t).dump());
+    writeCache(strf("team3_%lld.json", (long long)id), teamToJson(t).dump());
     jobs.erase(id);
 }
 
@@ -434,6 +471,22 @@ void DataManager::onResponse(Req& r, int status, const std::string& body) {
         auto it = jobs.find(r.key);
         if (it == jobs.end()) return;
         if (!ok || data.type != Json::ARR || data.arr.empty()) { teamState[r.key] = LS_ERROR; lastError = "Takımın maçı bulunamadı"; jobs.erase(it); return; }
+        {   // takımın kendi ligi: son maçlardaki en sık kupa dışı lig
+            std::map<std::string, int> cnt; std::map<std::string, std::pair<std::string, std::string>> nm;
+            std::string firstAny; std::pair<std::string, std::string> firstNm;
+            for (auto& g : data.arr) {
+                const Json& L = g["season"]["league"];
+                std::string ln = L["name"].str(), lc = L["country"].type == Json::OBJ ? L["country"]["name"].str() : L["country"].str();
+                if (firstAny.empty()) { firstAny = lc + "|" + ln; firstNm = {lc, ln}; }
+                if (ln.empty() || cupName(ln)) continue;
+                cnt[lc + "|" + ln]++; nm[lc + "|" + ln] = {lc, ln};
+            }
+            std::string best; int bc = 0;
+            for (auto& kv : cnt) if (kv.second > bc) { bc = kv.second; best = kv.first; }
+            auto L = best.empty() ? firstNm : nm[best];
+            it->second.level = leagueLevel(L.first, L.second);
+            it->second.league = L.second;
+        }
         for (auto& g : data.arr) it->second.games.push_back(g["id"].i64());
         send(K_TEAM_GAME, r.key, 0, strf("/Games/%lld", (long long)it->second.games[0]));
         break;

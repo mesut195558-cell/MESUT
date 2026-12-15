@@ -20,7 +20,15 @@ void CamCtl::broadcast(const Match& m, float dt) {
     vec3 e, t; float fv;
     switch (mode) {
     default:
-    case CAM_YAYIN: case CAM_TELE: case CAM_YAKIN: {
+    case CAM_YAYIN: {   // TV ana kamerası: orta çizgi hizasında tribünde sabit, topu döndürerek (pan) izler
+        e = vec3(follow.x * 0.35f, 24.0f, 62.0f);
+        t = vec3(follow.x, 0.5f, follow.z - 3.0f);
+        float d = length(t - e);
+        float hw = 23.0f;
+        fv = 2.0f * std::atan(hw / d / 2.15f) * 57.2958f;   // dikey görüş (yatay/dikey ≈ 2.15)
+        break;
+    }
+    case CAM_TELE: case CAM_YAKIN: {
         int k = mode == CAM_TELE ? 1 : (mode == CAM_YAKIN ? 2 : 0);
         static const float Hh[3] = {15.5f, 24.0f, 10.5f}, Dd[3] = {31.0f, 52.0f, 21.0f}, Fv[3] = {31.0f, 24.0f, 36.0f};
         e = vec3(follow.x * 0.9f, Hh[k], follow.z * 0.55f + Dd[k] + 6.0f);

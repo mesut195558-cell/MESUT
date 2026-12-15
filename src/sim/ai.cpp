@@ -27,8 +27,9 @@ vec2 Match::shapeTarget(const Player& p) const {
     vec2 bp = xz(ball.pos);
     float bx = attX(t, bp), bz = bp.y * dir[t];
     bool att = possTeam == t;
-    float line = att ? clampf(bx - 30.0f, -38.0f, 6.0f) : clampf(bx - 20.0f, -40.0f, -8.0f);
-    float depth = att ? 44.0f : 32.0f;
+    float men = mentality[t];
+    float line = att ? clampf(bx - 30.0f + men * 8.0f, -38.0f, 6.0f + men * 6.0f) : clampf(bx - 20.0f + men * 9.0f, -40.0f, -8.0f + men * 8.0f);
+    float depth = (att ? 44.0f : 32.0f) + std::min(0.0f, men) * 7.0f;
     float width = att ? 31.0f : 23.0f;
     float shift = bz * (att ? 0.22f : 0.42f);
     vec2 l;
@@ -128,7 +129,7 @@ void Match::aiTeam(int t) {
             float dd = length(o.pos - p.pos);
             vec2 tgt = o.pos + normalize(goal - o.pos) * (dd > 4 ? 0.0f : 1.2f) + o.vel * 0.25f;
             p.moveTarget = tgt;
-            float aggr = 0.75f + 0.25f * (userTeam >= 0 && t != userTeam ? difficulty : 0.6f);
+            float aggr = (0.75f + 0.25f * (userTeam >= 0 && t != userTeam ? difficulty : 0.6f)) * (1.0f + 0.3f * mentality[t]);
             p.moveSpeed = (dd > 5 ? p.maxSpeed() : p.maxSpeed() * 0.7f) * aggr;
             float exposed = saturate((length(xz(ball.pos) - o.pos) - 0.45f) / 0.5f);
             bool front = dot(dirFromAngle(o.facing), normalize(p.pos - o.pos)) > -0.2f;
@@ -145,8 +146,8 @@ void Match::aiTeam(int t) {
         } else if (p.id == cover) {
             Player& o = pl[owner];
             vec2 goal = goalCenter(t);
-            p.moveTarget = o.pos + normalize(goal - o.pos) * 7.0f;
-            p.moveSpeed = p.maxSpeed() * 0.8f;
+            p.moveTarget = o.pos + normalize(goal - o.pos) * std::max(2.5f, 7.0f - 9.0f * std::max(0.0f, mentality[t]));   // güçlü takım çift baskı
+            p.moveSpeed = p.maxSpeed() * (0.8f + 0.2f * std::max(0.0f, mentality[t]));
         }
     }
 }
@@ -246,7 +247,9 @@ void Match::aiCarrier(Player& p) {
     }
     bool userTeamAI = (userTeam == t);
     float skill = userTeam >= 0 && !userTeamAI ? 0.55f + 0.45f * difficulty : 0.8f;
-    p.decisionT = (pressDist < 3.0f ? 0.12f : 0.25f) + rng.range(0.0f, 0.15f) + (1 - skill) * 0.2f;
+    float dq = 0.5f * (p.info->a.vision + p.info->a.composure);   // karar kalitesi
+    float noiseK = (0.012f + 0.20f * (1 - dq) * (1 - dq)) * (1.5f - skill) * 1.4f;
+    p.decisionT = (pressDist < 3.0f ? 0.12f : 0.25f) + rng.range(0.0f, 0.15f) + (1 - skill) * 0.2f + (1 - dq) * 0.15f;
     float x = attX(t, p.pos), z = p.pos.y * dir[t];
     // ---- seçenekler ----
     float bestS = -1e9f; int action = 0; KickReq bestK; vec2 dribDir;
@@ -254,7 +257,8 @@ void Match::aiCarrier(Player& p) {
     float xgv = xg(x, z);
     float pressF = saturate(1.0f - pressDist / 4.0f);
     {
-        float s = xgv * 5.2f - 0.05f - pressF * 0.04f + 0.05f * p.info->a.shoot;
+        const Player& oppGk = pl[(1 - t) * NPL];
+        float s = xgv * 6.0f - 0.05f - pressF * 0.04f + 0.05f * p.info->a.shoot + 0.08f * std::max(0.0f, mentality[t]) + 0.12f * (0.8f - oppGk.info->a.gk);
         if (x > HL - 35 && s > bestS) {
             const Player& gk = pl[(1 - t) * NPL];
             float gz = gk.pos.y * dir[t];
@@ -304,6 +308,7 @@ void Match::aiCarrier(Player& p) {
                 }
             }
             if (longBall) danger = 0.35f + saturate(1 - recvPress / 5.0f) * 0.4f;
+            danger *= 0.5f + 0.5f * dq;   // zayıf oyuncu pas yolundaki tehlikeyi küçümser
             float pS = (1 - danger) * (1 - 0.4f * saturate(1 - recvPress / 5.0f)) * (0.75f + 0.25f * p.info->a.pass);
             float tx = attX(t, tp), tz = tp.y * dir[t];
             // pasör alıcının ofsayt durumunu kendi algısıyla değerlendirir (yanılırsa ofsayt çalınır)
@@ -314,9 +319,11 @@ void Match::aiCarrier(Player& p) {
             // savunma arkasına atılan top: koşucu çizgiye yakınsa oyun kurucu koşuyu görür
             if (through && tx > offP && attX(t, q.pos) > offP - 7.0f) { val += 0.10f + 0.08f * p.info->a.vision; dbgRunCand++; }
             if (i == 0) val -= 0.12f;
-            float lossCost = 0.15f + threat(-tx, -tz) * 0.6f;
+            float men = std::max(0.0f, mentality[t]);   // üstün takım daha cesur, ileri oynar
+            val += 0.03f * men * clampf((tx - x) / 20.0f, -0.5f, 1.0f);
+            float lossCost = (0.15f + threat(-tx, -tz) * 0.6f) * (1.0f - 0.1f * men);
             float s = pS * val - (1 - pS) * lossCost;
-            s += rng.range(-0.03f, 0.03f) * (1.5f - skill);
+            s += rng.normal() * noiseK;
             if (s > bestS) {
                 bestS = s; action = 2;
                 KickReq k; k.type = through ? K_THROUGH : (longBall ? K_LOB : K_PASS);
@@ -371,7 +378,7 @@ void Match::aiCarrier(Player& p) {
             float s = gain * 1.2f + std::min(space, 7.0f) * 0.02f - (space < 2.0f ? 0.3f : 0.0f) + 0.02f;
             if (s > bestD) { bestD = s; bd = d; }
         }
-        float s = bestD * (0.7f + 0.5f * p.info->a.dribble) - std::max(0.0f, ball.ownerTime - 1.0f) * 0.08f;
+        float s = bestD * (0.7f + 0.5f * p.info->a.dribble) * (1.0f + 0.2f * std::max(0.0f, mentality[t])) - std::max(0.0f, ball.ownerTime - 1.0f) * 0.08f;
         if (s > bestS || ball.ownerTime < 0.3f) { bestS = s; action = 5; dribDir = bd; }
     }
     if (action == 5 || action == 0) {

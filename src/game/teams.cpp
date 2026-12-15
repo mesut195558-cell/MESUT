@@ -25,7 +25,7 @@ std::string makeShort(const std::string& name) {
 void derivePlayer(PlayerInfo& p, uint32_t seed) {
     Rng r(seed * 2654435761u + 1);
     float k = clampf((p.rating - 40.0f) / 55.0f, 0.05f, 1.0f);  // 40..95 -> 0..1
-    auto v = [&](float base, float spread = 0.12f) { return clampf(base * (0.55f + 0.45f * k) + r.normal() * spread * 0.6f, 0.15f, 0.99f); };
+    auto v = [&](float base, float spread = 0.12f) { return clampf(base * (0.38f + 0.62f * k) + r.normal() * spread * 0.45f, 0.12f, 0.99f); };
     Attr& a = p.a;
     switch (p.role) {
     case R_GK:

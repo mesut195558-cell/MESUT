@@ -119,7 +119,8 @@ public:
     std::vector<std::pair<float, std::string>> timeline;  // gol/kart dakikaları
     int userTeam = 0;           // -1: iki takım da YZ
     int controlled = -1;
-    float difficulty = 0.5f;    // 0 kolay .. 1 efsane
+    float difficulty = 0.5f;
+    float quality[2] = {75, 75}, mentality[2] = {0, 0};   // ilk 11 ortalama reyting; güç farkından oyun anlayışı (+ önde baskı, - geride blok)    // 0 kolay .. 1 efsane
     Rng rng{12345};
     const AnimLib* anim = nullptr;
     const Skeleton* skel = nullptr;
