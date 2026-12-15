@@ -1,0 +1,17 @@
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0100 431.9k 100 431.9k   0      0  1.54M      0                              0100 431.9k 100 431.9k   0      0  1.54M      0                              0100 431.9k 100 431.9k   0      0  1.54M      0                              0
+[apk] NDK 30.0.16248370, build-tools 37.0.0, platform android-36
+[apk] arm64-v8a: 21 dosya derleniyor
+/home/runner/work/MESUT/MESUT/src/game/app.cpp:395:13: warning: enumeration values 'SC_SQUAD', 'SC_COMP', and 'SC_BULTEN' not handled in switch [-Wswitch]
+  395 |     switch (screen) {
+      |             ^~~~~~
+1 warning generated.
+[apk] arm64-v8a: libmain.so 1.0 MB, bağımlılıklar: libandroid.so, liblog.so, libEGL.so, libGLESv3.so, libaaudio.so, libm.so, libdl.so, libc.so
+[apk]   package: name='com.mesut.saha3d' versionCode='7' versionName='1.6' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+[apk]   targetSdkVersion:'35'
+[apk]   uses-permission: name='android.permission.INTERNET'
+[apk]   uses-permission: name='android.permission.VIBRATE'
+[apk]   application-label:'Saha 3D'
+[apk]   native-code: 'arm64-v8a'
+[apk] HAZIR: /home/runner/work/MESUT/MESUT/out/Saha3D-1.6.apk (2.0 MB) sha256=ffe9910e14ee5318
