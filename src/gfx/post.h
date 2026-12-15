@@ -28,7 +28,8 @@ private:
     GLuint msFbo = 0, msColor = 0, msDepth = 0;     // MSRTT yoksa: MSAA tamponları
     GLuint bFbo[2] = {0, 0}, bTex[2] = {0, 0}; int bw = 0, bh = 0;
     gfx::Shader sBright, sBlur, sComp;
-    GLuint vao = 0;
+    GLuint vao = 0, vbo = 0;
+    bool safe = false;   // emülatör: uzantı ve geçersizleştirme yok
     void destroy();
     bool build(int w, int h, int samples);
 };

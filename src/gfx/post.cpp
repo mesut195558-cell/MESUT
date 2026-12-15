@@ -12,8 +12,9 @@ static PFN_FBTex2DMS pFbTexMS = nullptr;
 static PFN_RBStorageMS pRbMS = nullptr;
 
 static const char* VS_FULL = R"(#version 300 es
+layout(location=0) in vec2 aPos;
 out highp vec2 vUV;
-void main(){ vec2 p=vec2(float((gl_VertexID<<1)&2), float(gl_VertexID&2)); vUV=p; gl_Position=vec4(p*2.0-1.0,0.0,1.0); }
+void main(){ vUV=aPos*0.5+0.5; gl_Position=vec4(aPos,0.0,1.0); }
 )";
 
 // Parlak bölgeleri çeyrek çözünürlüğe indir (4 bilinear örnek = 4x4 texel ortalaması)
@@ -63,14 +64,26 @@ void main(){
 
 bool ScenePipeline::init() {
     const char* ext = (const char*)glGetString(GL_EXTENSIONS);
-    if (ext && strstr(ext, "GL_EXT_multisampled_render_to_texture")) {
+    const char* rend = (const char*)glGetString(GL_RENDERER);
+    // emülatörün GL çeviricisi bazı uzantılarda çöküyor: orada en temel yol
+    safe = rend && (strstr(rend, "Emulator") || strstr(rend, "SwiftShader") || strstr(rend, "Translator"));
+    if (!safe && ext && strstr(ext, "GL_EXT_multisampled_render_to_texture")) {
         pFbTexMS = (PFN_FBTex2DMS)eglGetProcAddress("glFramebufferTexture2DMultisampleEXT");
         pRbMS = (PFN_RBStorageMS)eglGetProcAddress("glRenderbufferStorageMultisampleEXT");
         msrtt = pFbTexMS && pRbMS;
     }
     bool ok = sBright.build("post_parlak", VS_FULL, FS_BRIGHT) && sBlur.build("post_bulanik", VS_FULL, FS_BLUR) && sComp.build("post_birlestir", VS_FULL, FS_COMP);
+    // tam ekran üçgeni (öznitelikli: her sürücüde güvenli)
+    const float tri[6] = {-1, -1, 3, -1, -1, 3};
     glGenVertexArrays(1, &vao);
-    LOGI("sahne hattı: %s, MSRTT %s", ok ? "hazır" : "HATA", msrtt ? "var" : "yok");
+    glBindVertexArray(vao);
+    glGenBuffers(1, &vbo);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBufferData(GL_ARRAY_BUFFER, sizeof tri, tri, GL_STATIC_DRAW);
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 8, nullptr);
+    glBindVertexArray(0);
+    LOGI("sahne hattı: %s, MSRTT %s%s", ok ? "hazır" : "HATA", msrtt ? "var" : "yok", safe ? ", güvenli kip" : "");
     failed = !ok;
     return ok;
 }
@@ -150,6 +163,7 @@ bool ScenePipeline::build(int w, int h, int smp) {
 
 bool ScenePipeline::begin(int w, int h, int smp) {
     if (failed) return false;
+    if (safe) smp = 0;   // emülatörde MSAA tamponları da sorun çıkarabiliyor
     if (!ready || w != sw || h != sh || smp != samples) {
         if (!build(w, h, smp) && smp > 0) { failed = false; if (!build(w, h, 0)) return false; }
         if (!ready) return false;
@@ -167,8 +181,8 @@ void ScenePipeline::end(GLuint target, int W, int H, const PostParams& p) {
         glBlitFramebuffer(0, 0, sw, sh, 0, 0, sw, sh, GL_COLOR_BUFFER_BIT, GL_NEAREST);
         glBindFramebuffer(GL_READ_FRAMEBUFFER, msFbo);
         const GLenum all[] = {GL_COLOR_ATTACHMENT0, GL_DEPTH_STENCIL_ATTACHMENT};
-        glInvalidateFramebuffer(GL_READ_FRAMEBUFFER, 2, all);
-    } else {
+        if (!safe) glInvalidateFramebuffer(GL_READ_FRAMEBUFFER, 2, all);
+    } else if (!safe) {
         glInvalidateFramebuffer(GL_FRAMEBUFFER, 1, dsAtt);
     }
     glDisable(GL_DEPTH_TEST); glDisable(GL_STENCIL_TEST); glDisable(GL_BLEND); glDisable(GL_CULL_FACE);
