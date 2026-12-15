@@ -3,7 +3,7 @@
 Telefon için yazılmış, tarayıcı veya WebView kullanmayan yerel bir futbol oyunu. Kendi motoru var:
 C++17, OpenGL ES 3.0, Android NativeActivity (Java kodu yok), AAudio ses, JNI üzerinden HTTPS.
 
-## Durum (kilometre taşı 1 — sürüm 1.0)
+## Durum (kilometre taşı 1 — sürüm 1.1)
 
 Çalışan ve masaüstü test aracında denenmiş olanlar:
 
@@ -59,7 +59,7 @@ unzip saha3d-kaynak.zip && cd saha3d && python3 tools/build_apk.py
 
 Betik şunları yapar: Google'ın paket listesinden en yeni kararlı NDK, build-tools ve platform
 paketini seçer, SHA-1 ile doğrulayarak indirir, `libmain.so`'yu arm64-v8a için derler,
-bağımlılıkları denetler, aapt2 ile paketler, hizalar ve imzalar. Çıktı: `out/Saha3D-1.0.apk`.
+bağımlılıkları denetler, aapt2 ile paketler, hizalar ve imzalar. Çıktı: `out/Saha3D-1.1.apk`.
 
 GitHub ile: `saha3d` dalına yapılan her gönderimde GitHub Actions APK'yı derler; sonuç
 (APK, `build.log`, `DURUM.txt`) `saha3d-apk` dalına konur.
