@@ -49,6 +49,7 @@ void App::loadSettings() {
     set.gameSpeed = (int)clampf((float)j["speed"].num(1), 0, 2);
     set.showFps = j["fps"].num(1) != 0;
     set.assist = j["assist"].num(1) != 0;
+    set.controlType = (int)clampf((float)j["ctrl"].num(1), 0, 1);
     set.lastHome = (long long)j["lastHome"].num(0); set.lastAway = (long long)j["lastAway"].num(0); set.lastLeague = (long long)j["lastLeague"].num(0);
     set.camZoom = (int)j["cam"].num(1); set.difficulty = (int)j["diff"].num(1); set.halfMin = (int)j["half"].num(3);
     set.sound = j["sound"].num(1) != 0; set.vibrate = j["vib"].num(1) != 0; set.hints = j["hints"].num(1) != 0; set.userSide = (int)j["side"].num(0);
@@ -58,7 +59,7 @@ void App::saveSettings() {
     Json j = Json::object();
     j.set("cam", Json::of(set.camZoom)).set("diff", Json::of(set.difficulty)).set("half", Json::of(set.halfMin))
         .set("sound", Json::of(set.sound ? 1 : 0)).set("vib", Json::of(set.vibrate ? 1 : 0)).set("hints", Json::of(set.hints ? 1 : 0)).set("side", Json::of(set.userSide))
-        .set("camMode", Json::of(set.camMode)).set("quality", Json::of(set.quality)).set("speed", Json::of(set.gameSpeed)).set("fps", Json::of(set.showFps ? 1 : 0)).set("assist", Json::of(set.assist ? 1 : 0))
+        .set("camMode", Json::of(set.camMode)).set("quality", Json::of(set.quality)).set("speed", Json::of(set.gameSpeed)).set("fps", Json::of(set.showFps ? 1 : 0)).set("assist", Json::of(set.assist ? 1 : 0)).set("ctrl", Json::of(set.controlType))
         .set("lastHome", Json::of((double)set.lastHome)).set("lastAway", Json::of((double)set.lastAway)).set("lastLeague", Json::of((double)set.lastLeague));
     std::string s = j.dump();
     plat::writeFile(plat::storageDir() + "/settings.json", s.data(), s.size());
@@ -169,6 +170,15 @@ UserInput App::buildInput(float dt) {
         if (length(d) > 1) d = normalize(d);
         if (length(d) > 0.16f) mv = d;
     }
+    bool gesture = set.controlType == 1 && match && match->userTeam >= 0;
+    bool gFar = false;
+    if (gesture && gL.id >= 0) {
+        vec2 d = (gL.cur - gL.start) / (52 * u);
+        float l = length(d);
+        if (l > 1) d = d / l;
+        mv = l > 0.16f ? d : vec2();
+        gFar = l > 0.85f;   // uzağa sürükleme = depar
+    }
     // klavye / oyun kolu
     vec2 km((keys[KEY_RIGHT] ? 1.0f : 0.0f) - (keys[KEY_LEFT] ? 1.0f : 0.0f), (keys[KEY_DOWN] ? 1.0f : 0.0f) - (keys[KEY_UP] ? 1.0f : 0.0f));
     if (length(km) > 0) mv = normalize(km);
@@ -192,6 +202,22 @@ UserInput App::buildInput(float dt) {
     bool switchBtn = (!hasBall && btn[5].rel) || (keys[KEY_Q] && !keysPrev[KEY_Q]) || (keys[PAD_LB] && !keysPrev[PAD_LB]);
     in.skill = hasBall && skillBtn;
     in.switchP = switchBtn;
+    if (gesture) {
+        Match& m = *match;
+        bool defense = m.ball.owner >= 0 && m.pl[m.ball.owner].team != m.userTeam;
+        bool rHold = gR.id >= 0 && lastNow - gR.t0 > 0.12 && gR.maxD < 22 * u;
+        in.sprint = in.sprint || gFar || (defense && gR.id >= 0);
+        if (defense && rHold) in.passDown = true;                       // basılı tut: pres
+        if (gev.teamPress) in.throughDown = true;                        // takım presi
+        if (gev.shoot) { in.shootRel = true; in.shootHeld = gev.power; in.finesse = gev.finesse; if (gev.finesse) { in.hasAim = true; in.aim = gev.dir; } }
+        if (gev.pass) { in.passRel = true; in.passHeld = gev.power; in.hasAim = true; in.aim = gev.dir; }
+        if (gev.skill) { in.skill = hasBall; in.hasAim = true; in.aim = gev.dir; }
+        if (gev.passGo) { in.passGo = true; in.goDir = gev.goDir; }
+        in.faceGoal = gev.faceGoal;
+        in.shoulder = gev.shoulder;
+        in.shield = shieldOn && gR.id >= 0;
+        gev = GestEv();
+    }
     (void)dt;
     return in;
 }
@@ -600,13 +626,14 @@ void App::drawPicker() {
     ui.rect(Rect(0, 0, (float)W, (float)H), withA(INK, 0.9f));
     float x0 = std::max(18 * u, insetL + 8 * u), x1 = W - std::max(18 * u, insetR + 8 * u);
     ui.text(1, x0, 10 * u, 28 * u, pickerSide == 0 ? "EV SAHİBİ SEÇ" : "DEPLASMAN SEÇ", TXT);
+    if (data.leaguesState == LS_READY) ui.text(0, x0 + 250 * u, 20 * u, 13 * u, strf("%d LİG  •  listeyi kaydırarak tümünü gör", (int)data.leagues.size()), withA(MUT, 0.9f));
     if (button(Rect(x1 - 96 * u, 12 * u, 90 * u, 28 * u), "KAPAT")) { pickerSide = -1; return; }
     // sol: kaynak listesi
     float lw = 230 * u, top = 50 * u, rowH = 30 * u;
     Rect listR(x0, top, lw, H - top - 10 * u);
     ui.rect(listR, withA(INK2, 0.9f));
     std::vector<std::string> rows{"HAZIR TAKIMLAR"};
-    if (data.leaguesState == LS_READY) for (auto& l : data.leagues) rows.push_back(l.country.empty() ? l.name : l.country + " — " + l.name);
+    if (data.leaguesState == LS_READY) for (auto& l : data.leagues) rows.push_back(l.country.empty() ? l.name : countryTR(l.country) + " — " + l.name);
     // kaydırma
     for (auto& p : ui.pointers) {
         if (p.down && listR.contains(p.start) && std::fabs(p.pos.y - p.start.y) > 8 * u) {
@@ -859,7 +886,24 @@ void App::drawControls() {
     Match& m = *match;
     bool attack = (m.ball.owner >= 0 && m.pl[m.ball.owner].team == m.userTeam) || (m.phase == PH_SETPIECE && m.restartTeam == m.userTeam) || m.ball.owner < 0 && m.ball.lastTeam == m.userTeam;
     // joystick
-    if (m.userTeam < 0) {}
+    if (m.userTeam >= 0 && set.controlType == 1) {
+        if (gL.id >= 0) {
+            ui.circle(gL.start, 52 * u, withA(TXT, 0.16f), 3 * u);
+            vec2 d = gL.cur - gL.start;
+            if (length(d) > 52 * u) d = normalize(d) * 52 * u;
+            ui.circle(gL.start + d, 22 * u, withA(TXT, 0.45f));
+        }
+        if (gR.id >= 0) {
+            ui.line(gR.start, gR.cur, 5 * u, withA(ACC, 0.7f));
+            ui.circle(gR.cur, 12 * u, withA(ACC, 0.55f));
+        }
+        if (set.hints && screenT < 10.0f) {
+            float y = H - 34 * u;
+            ui.text(0, W * 0.25f, y, 12 * u, "SOL: sürükle = hareket (uzak = depar) • çift dokun = dur / kaleye dön", withA(TXT, 0.75f), AL_CENTER);
+            ui.text(0, W * 0.75f, y, 12 * u, "SAĞ: kaydır = pas • dokun = şut • basılı tut = pres", withA(TXT, 0.75f), AL_CENTER);
+        }
+    }
+    if (m.userTeam < 0 || set.controlType == 1) {}
     else if (joyPtr >= 0) {
         ui.circle(joyBase, 52 * u, withA(TXT, 0.18f), 3 * u);
         vec2 d = joyCur - joyBase;
@@ -874,7 +918,7 @@ void App::drawControls() {
         TouchBtn& b = btn[i];
         const char* lbl = attack ? b.label : b.labelDef;
         if (i == 3 && !attack) continue;
-        if (m.userTeam < 0 && i != 6) continue;   // izleme modu: oyun düğmeleri yok
+        if ((m.userTeam < 0 || set.controlType == 1) && i != 6) continue;   // izleme / Dokun ve İttir: oyun düğmeleri yok
         bool big = i == 0;
         vec4 fill = b.down ? withA(ACC, 0.85f) : withA(INK, 0.45f);
         vec4 ring = i == 0 ? withA(ACC, 0.9f) : withA(TXT, 0.55f);
@@ -949,25 +993,27 @@ void App::drawSettings() {
     struct Opt { const char* n; std::string v; };
     static const char* qn[4] = {"DÜŞÜK", "ORTA", "YÜKSEK", "OTOMATİK"};
     static const char* sp[3] = {"NORMAL", "HIZLI", "ÇOK HIZLI"};
-    Opt opts[8] = {{"KAMERA", CAM_NAMES[set.camMode]}, {"GRAFİK", qn[set.quality]}, {"OYUN HIZI", sp[set.gameSpeed]}, {"FPS GÖSTER", set.showFps ? "AÇIK" : "KAPALI"},
-                   {"YARDIM", set.assist ? "AÇIK" : "KAPALI"}, {"SES", set.sound ? "AÇIK" : "KAPALI"}, {"TİTREŞİM", set.vibrate ? "AÇIK" : "KAPALI"}, {"İPUÇLARI", set.hints ? "AÇIK" : "KAPALI"}};
-    for (int i = 0; i < 8; i++) {
-        int col = i / 4, row = i % 4;
-        float x = x0 + col * 330 * u, y = 64 * u + row * 44 * u;
+    Opt opts[9] = {{"KONTROL", set.controlType == 1 ? "DOKUN-İTTİR" : "KLASİK"}, {"KAMERA", CAM_NAMES[set.camMode]}, {"GRAFİK", qn[set.quality]}, {"OYUN HIZI", sp[set.gameSpeed]},
+                   {"FPS GÖSTER", set.showFps ? "AÇIK" : "KAPALI"}, {"YARDIM", set.assist ? "AÇIK" : "KAPALI"}, {"SES", set.sound ? "AÇIK" : "KAPALI"},
+                   {"TİTREŞİM", set.vibrate ? "AÇIK" : "KAPALI"}, {"İPUÇLARI", set.hints ? "AÇIK" : "KAPALI"}};
+    for (int i = 0; i < 9; i++) {
+        int col = i / 5, row = i % 5;
+        float x = x0 + col * 330 * u, y = 58 * u + row * 40 * u;
         ui.text(1, x, y + 5 * u, 20 * u, opts[i].n, TXT);
         if (button(Rect(x + 150 * u, y, 150 * u, 34 * u), opts[i].v)) {
-            if (i == 0) { set.camMode = (set.camMode + 1) % CAM_COUNT; cam.mode = set.camMode; }
-            if (i == 1) { set.quality = (set.quality + 1) % 4; perfScale = 1.0f; }
-            if (i == 2) set.gameSpeed = (set.gameSpeed + 1) % 3;
-            if (i == 3) set.showFps = !set.showFps;
-            if (i == 4) { set.assist = !set.assist; if (match) match->assist = set.assist; }
-            if (i == 5) { set.sound = !set.sound; audio.enabled = set.sound; if (!set.sound) audio.stopAll(); else audio.setCrowd(0.25f, 0); }
-            if (i == 6) set.vibrate = !set.vibrate;
-            if (i == 7) set.hints = !set.hints;
+            if (i == 0) set.controlType = 1 - set.controlType;
+            if (i == 1) { set.camMode = (set.camMode + 1) % CAM_COUNT; cam.mode = set.camMode; }
+            if (i == 2) { set.quality = (set.quality + 1) % 4; perfScale = 1.0f; }
+            if (i == 3) set.gameSpeed = (set.gameSpeed + 1) % 3;
+            if (i == 4) set.showFps = !set.showFps;
+            if (i == 5) { set.assist = !set.assist; if (match) match->assist = set.assist; }
+            if (i == 6) { set.sound = !set.sound; audio.enabled = set.sound; if (!set.sound) audio.stopAll(); else audio.setCrowd(0.25f, 0); }
+            if (i == 7) set.vibrate = !set.vibrate;
+            if (i == 8) set.hints = !set.hints;
             saveSettings();
         }
     }
-    float y = 248 * u;
+    float y = 266 * u;
     ui.text(0, x0, y, 13 * u, "KLAVYE: Ok tuşları yön • S pas • W ara pas • A orta • D şut • E/Shift depar • Z çalım • Q oyuncu değiştir • Esc duraklat", MUT, AL_LEFT, W - 2 * x0);
     ui.text(0, x0, y + 20 * u, 13 * u, "GAMEPAD: Sol çubuk yön • A pas • Y ara pas • X orta • B şut • RT depar • RB çalım • LB değiştir • Start duraklat", MUT, AL_LEFT, W - 2 * x0);
     ui.text(0, x0, y + 40 * u, 13 * u, "SAVUNMA: PAS basılı = pres, kısa dokunuş = müdahale • ŞUT = kayarak müdahale • ARA PAS = ikinci adam presi", MUT, AL_LEFT, W - 2 * x0);
@@ -1009,6 +1055,11 @@ void App::pointer(int id, int action, float x, float y) {
     else ui.pointerUp(id, p);
     if (screen != SC_MATCH || paused || replaying) return;
     float u = H / 400.0f;
+    if (set.controlType == 1 && match && match->userTeam >= 0) {
+        if (action == 0 && length(p - btn[6].c) < btn[6].r * 1.25f) { pause(); return; }
+        gesturePointer(id, action, p);
+        return;
+    }
     if (action == 0) {
         for (int i = 0; i < 7; i++) {
             if (length(p - btn[i].c) < btn[i].r * 1.25f) {
@@ -1024,6 +1075,62 @@ void App::pointer(int id, int action, float x, float y) {
         if (id == joyPtr) joyPtr = -1;
         for (auto& b : btn)
             if (b.ptr == id) { b.ptr = -1; b.down = false; b.rel = true; }
+    }
+}
+
+// ---------------- Dokun ve İttir ----------------
+void App::gesturePointer(int id, int action, vec2 p) {
+    float u = H / 400.0f;
+    double now = lastNow;
+    Match& m = *match;
+    bool hasBall = m.controlled >= 0 && m.ball.owner == m.controlled;
+    bool oppBall = m.ball.owner >= 0 && m.pl[m.ball.owner].team != m.userTeam;
+    bool nearBall = m.controlled >= 0 && length(xz(m.ball.pos) - m.pl[m.controlled].pos) < 3.0f;
+    if (action == 0) {
+        if (p.y < 46 * u) return;   // üst şerit: skor, kamera, duraklat
+        if (p.x < W * 0.5f) {
+            if (gL.id >= 0) return;
+            gL.id = id; gL.start = gL.cur = p; gL.t0 = now; gL.maxD = 0;
+            if (now - lastLeftTap < 0.32) {          // sol çift dokunuş
+                lastLeftTap = -10;
+                if (gR.id >= 0 && hasBall) shieldOn = true;            // top koruma
+                else if (hasBall || nearBall) gev.faceGoal = true;     // ani duruş / kaleye dön
+                else if (oppBall) gev.shoulder = true;                 // omuz müdahalesi
+            }
+        } else {
+            if (gR.id >= 0) return;
+            gR.id = id; gR.start = gR.cur = p; gR.t0 = now; gR.maxD = 0;
+        }
+    } else if (action == 1) {
+        Gest* g = id == gL.id ? &gL : (id == gR.id ? &gR : nullptr);
+        if (g) { g->cur = p; g->maxD = std::max(g->maxD, length(p - g->start)); }
+    } else {
+        if (id == gL.id) {
+            double dur = now - gL.t0;
+            vec2 d = gL.cur - gL.start; float len = length(d);
+            if (dur < 0.25 && gL.maxD < 14 * u) { lastLeftTap = now; lastLeftTapUp = now; }
+            else if (len > 28 * u && dur < 0.4) {     // sol hızlı itiş
+                vec2 wd = screenToWorld(d / len);
+                if (now - lastPassT < 1.3) { gev.passGo = true; gev.goDir = wd; lastPassT = -10; }        // pas ver ve koş
+                else if (now - lastRightTapUp < 0.45 && hasBall) { gev.skill = true; gev.dir = wd; }     // çift dokunuş çalımı
+            }
+            gL.id = -1;
+        } else if (id == gR.id) {
+            double dur = now - gR.t0;
+            vec2 d = gR.cur - gR.start; float len = length(d);
+            bool attack = hasBall || (m.ball.owner < 0 && m.ball.lastTeam == m.userTeam) || (m.phase == PH_SETPIECE && m.restartTeam == m.userTeam);
+            if (len < 18 * u && gR.maxD < 22 * u) {      // sağ dokunuş: şut
+                if (dur < 0.6 && attack) { gev.shoot = true; gev.finesse = false; gev.power = clampf(0.35f + (float)dur * 1.3f, 0.35f, 0.9f); }
+                lastRightTapUp = now;
+            } else if (len >= 18 * u) {                  // sağ kaydırma
+                vec2 wd = screenToWorld(d / len);
+                if (attack) {
+                    if (gR.t0 - lastLeftTapUp < 0.45) { gev.shoot = true; gev.finesse = true; gev.dir = wd; gev.power = clampf(len / (90 * u), 0.3f, 0.9f); }
+                    else { gev.pass = true; gev.dir = wd; gev.power = clampf(len / (130 * u), 0.0f, 0.85f); lastPassT = now; }
+                } else gev.teamPress = true;             // pres sırasında kaydırma: takım presi
+            }
+            gR.id = -1; shieldOn = false;
+        }
     }
 }
 

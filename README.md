@@ -3,7 +3,7 @@
 Telefon için yazılmış, tarayıcı veya WebView kullanmayan yerel bir futbol oyunu. Kendi motoru var:
 C++17, OpenGL ES 3.0, Android NativeActivity (Java kodu yok), AAudio ses, JNI üzerinden HTTPS.
 
-## Durum (kilometre taşı 1 — sürüm 1.2)
+## Durum (kilometre taşı 1 — sürüm 1.3)
 
 Çalışan ve masaüstü test aracında denenmiş olanlar:
 
@@ -32,6 +32,15 @@ C++17, OpenGL ES 3.0, Android NativeActivity (Java kodu yok), AAudio ses, JNI ü
   karşılamaya kendisi koşar, ilk dokunuşu daha temizdir; pas yönü daha geniş açıda takım arkadaşı arar.
   Geri paslarda kontrol kaleciye geçmez; kaleci topu kendisi karşılar, kaleye giden topu kurtarır.
 - İzleme modu (Hızlı Maç > MOD > İZLE): iki takım da yapay zekâ; maç içinde HIZ 1x/2x/4x.
+- Kontrol türü (Ayarlar > KONTROL): DOKUN-İTTİR (varsayılan) ya da KLASİK tuşlar.
+  Dokun ve İttir: sol taraf sürükle = hareket (uzağa sürükle = depar), sol çift dokunuş = ani duruş /
+  kaleye dön (rakipte top varken omuz müdahalesi), sağ kaydır = o yöne pas, sağ dokun = şut,
+  sol dokun + sağ kaydır = plase şut, pastan hemen sonra sol itiş = pas ver koş, sağ dokun + sol itiş =
+  çift dokunuş çalımı, sağ basılı + sol çift dokunuş = top koruma. Savunma: sağ basılı = pres,
+  pres sırasında sağ kaydır = takım presi, hareket ederken sağ basılı = depar ve yakın takip.
+- Santra kurallara uygun: yalnız iki oyuncu orta yuvarlakta, rakipler dışarıda; saat başlama vuruşuyla başlar.
+- Lig listesi: SStats'taki tüm ligler (gençlik/kadın ligleri hariç), ülke adları Türkçe, büyük ligler ve
+  Avrupa kupaları üstte; bu sezonu boş olan lig bir önceki sezondan yüklenir.
 - Maç öncesi stadyum girişi, skor tabelası ve saat, gol tekrarı (iki sinematik açı),
   maç sonu istatistikleri, ayarlar (zorluk, devre süresi, kamera, ses, titreşim)
 
@@ -63,7 +72,7 @@ unzip saha3d-kaynak.zip && cd saha3d && python3 tools/build_apk.py
 
 Betik şunları yapar: Google'ın paket listesinden en yeni kararlı NDK, build-tools ve platform
 paketini seçer, SHA-1 ile doğrulayarak indirir, `libmain.so`'yu arm64-v8a için derler,
-bağımlılıkları denetler, aapt2 ile paketler, hizalar ve imzalar. Çıktı: `out/Saha3D-1.2.apk`.
+bağımlılıkları denetler, aapt2 ile paketler, hizalar ve imzalar. Çıktı: `out/Saha3D-1.3.apk`.
 
 GitHub ile: `saha3d` dalına yapılan her gönderimde GitHub Actions APK'yı derler; sonuç
 (APK, `build.log`, `DURUM.txt`) `saha3d-apk` dalına konur.

@@ -21,6 +21,7 @@ struct Settings {
     int gameSpeed = 1;      // 0 normal, 1 hızlı, 2 çok hızlı
     bool showFps = true;
     bool assist = true;     // yardımlı oynanış
+    int controlType = 1;    // 0 klasik tuşlar, 1 Dokun ve İttir (kaydırma hareketleri)
     long long lastHome = 0, lastAway = 0, lastLeague = 0;   // son seçilen gerçek takımlar
     int difficulty = 1;     // 0..3
     int halfMin = 3;        // devre süresi (dk)
@@ -71,6 +72,14 @@ private:
     void updatePerf(double realDt);
     bool autoPicked = false;
     int watchMul = 1;       // izleme modunda maç hızı (1, 2, 4)
+    // Dokun ve İttir: sol taraf hareket, sağ taraf kaydırma = pas, dokunma = şut, basılı = pres
+    struct Gest { int id = -1; vec2 start, cur; double t0 = 0; float maxD = 0; };
+    Gest gL, gR;
+    double lastLeftTap = -10, lastLeftTapUp = -10, lastRightTapUp = -10, lastPassT = -10;
+    bool shieldOn = false;
+    struct GestEv { bool shoot = false, finesse = false, pass = false, faceGoal = false, shoulder = false, skill = false, passGo = false, teamPress = false; vec2 dir, goDir; float power = 0; } gev;
+    vec2 screenToWorld(vec2 d) const { vec2 fw = cam.fwd, rt(-fw.y, fw.x); return rt * d.x + fw * (-d.y); }
+    void gesturePointer(int id, int action, vec2 p);
     void autoPickDefaults();
     float speedMul() const { return set.gameSpeed == 0 ? 1.0f : (set.gameSpeed == 1 ? 1.2f : 1.4f); }
     int insetL = 0, insetR = 0;

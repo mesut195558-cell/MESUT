@@ -10,6 +10,8 @@ struct TeamRef { int64_t id = 0; std::string name, logoUrl, country; };
 
 enum LoadState { LS_IDLE, LS_LOADING, LS_READY, LS_ERROR };
 
+std::string countryTR(const std::string& c);   // ülke adının Türkçesi
+
 class DataManager {
 public:
     void init(const std::string& apiKey);

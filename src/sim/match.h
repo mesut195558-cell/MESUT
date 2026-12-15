@@ -42,6 +42,7 @@ struct Player {
     float skillT = 0;                    // çalım sonrası kısa kaçış avantajı
     float decisionT = 0;                 // YZ karar zamanlayıcısı
     float runT = 0;                      // savunma arkasına koşu süresi (s)
+    float shieldT = 0;                   // top koruma (kalan süre)
     int yellow = 0; bool sentOff = false;
     // kaleci
     vec3 diveTarget; float diveSide = 0, diveHeight = 0; bool saveDone = false;
@@ -82,6 +83,10 @@ struct UserInput {
     bool shootRel = false, passRel = false, throughRel = false, lobRel = false;
     float shootHeld = 0, passHeld = 0, throughHeld = 0, lobHeld = 0;
     bool skill = false, switchP = false;
+    // Dokun ve İttir: kaydırma yönü (dünya), plase şut, dur-kaleye dön, top koruma, pas ver-koş, omuz
+    bool hasAim = false; vec2 aim;
+    bool finesse = false, faceGoal = false, shield = false, passGo = false, shoulder = false;
+    vec2 goDir;
 };
 
 struct ReplayFrame {

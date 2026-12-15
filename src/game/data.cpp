@@ -45,6 +45,24 @@ void DataManager::writeCache(const std::string& name, const std::string& data) {
 }
 
 // ---------------- Ligler ----------------
+std::string countryTR(const std::string& c) {
+    static const char* tr[][2] = {
+        {"Turkey", "Türkiye"}, {"England", "İngiltere"}, {"Spain", "İspanya"}, {"Italy", "İtalya"}, {"Germany", "Almanya"}, {"France", "Fransa"},
+        {"Netherlands", "Hollanda"}, {"Portugal", "Portekiz"}, {"Belgium", "Belçika"}, {"Scotland", "İskoçya"}, {"Brazil", "Brezilya"},
+        {"Argentina", "Arjantin"}, {"USA", "ABD"}, {"Saudi-Arabia", "Suudi Arabistan"}, {"Saudi Arabia", "Suudi Arabistan"}, {"Greece", "Yunanistan"},
+        {"World", "Dünya"}, {"Europe", "Avrupa"}, {"Austria", "Avusturya"}, {"Switzerland", "İsviçre"}, {"Denmark", "Danimarka"},
+        {"Norway", "Norveç"}, {"Sweden", "İsveç"}, {"Russia", "Rusya"}, {"Ukraine", "Ukrayna"}, {"Poland", "Polonya"}, {"Czech-Republic", "Çekya"},
+        {"Czech Republic", "Çekya"}, {"Croatia", "Hırvatistan"}, {"Serbia", "Sırbistan"}, {"Japan", "Japonya"}, {"South-Korea", "Güney Kore"},
+        {"South Korea", "Güney Kore"}, {"Mexico", "Meksika"}, {"Colombia", "Kolombiya"}, {"Chile", "Şili"}, {"Romania", "Romanya"},
+        {"Bulgaria", "Bulgaristan"}, {"Hungary", "Macaristan"}, {"Ireland", "İrlanda"}, {"Wales", "Galler"}, {"Cyprus", "Kıbrıs"},
+        {"Azerbaijan", "Azerbaycan"}, {"Georgia", "Gürcistan"}, {"Egypt", "Mısır"}, {"Morocco", "Fas"}, {"China", "Çin"}, {"Australia", "Avustralya"},
+        {"Uruguay", "Uruguay"}, {"Paraguay", "Paraguay"}, {"Peru", "Peru"}, {"Ecuador", "Ekvador"}, {"Qatar", "Katar"}, {"Iran", "İran"},
+        {"Israel", "İsrail"}, {"Finland", "Finlandiya"}, {"Iceland", "İzlanda"}, {"Slovakia", "Slovakya"}, {"Slovenia", "Slovenya"},
+    };
+    for (auto& p : tr) if (c == p[0]) return p[1];
+    return c;
+}
+
 static int leaguePriority(const std::string& country, const std::string& name) {
     struct P { const char* c; const char* n; int p; };
     static const P pr[] = {
@@ -52,6 +70,13 @@ static int leaguePriority(const std::string& country, const std::string& name) {
         {"Italy", "Serie A", 4}, {"Germany", "Bundesliga", 5}, {"France", "Ligue 1", 6}, {"Netherlands", "Eredivisie", 7}, {"Portugal", "Primeira", 8},
         {"Portugal", "Liga Portugal", 8}, {"Turkey", "1. Lig", 9}, {"Belgium", "Pro League", 10}, {"Scotland", "Premiership", 11}, {"Brazil", "Serie A", 12},
         {"Argentina", "Liga Profesional", 13}, {"USA", "MLS", 14}, {"Saudi", "Pro League", 15}, {"England", "Championship", 16}, {"Greece", "Super League", 17},
+        {"World", "Champions League", 2}, {"Europe", "Champions League", 2}, {"World", "Europa League", 3}, {"Europe", "Europa League", 3},
+        {"World", "Conference League", 4}, {"Europe", "Conference League", 4}, {"Turkey", "Cup", 18}, {"Spain", "Segunda", 19}, {"Italy", "Serie B", 20},
+        {"Germany", "2. Bundesliga", 21}, {"France", "Ligue 2", 22}, {"Austria", "Bundesliga", 23}, {"Switzerland", "Super League", 24},
+        {"Denmark", "Superliga", 25}, {"Norway", "Eliteserien", 26}, {"Sweden", "Allsvenskan", 27}, {"Russia", "Premier League", 28},
+        {"Ukraine", "Premier League", 29}, {"Poland", "Ekstraklasa", 30}, {"Czech", "Liga", 31}, {"Croatia", "HNL", 32}, {"Serbia", "Super Liga", 33},
+        {"Japan", "J1", 34}, {"South-Korea", "K League 1", 35}, {"Mexico", "Liga MX", 36}, {"Colombia", "Primera A", 37}, {"Chile", "Primera", 38},
+        {"England", "League One", 39}, {"England", "FA Cup", 40}, {"Spain", "Copa del Rey", 41},
     };
     for (auto& p : pr)
         if (country.find(p.c) != std::string::npos && name.find(p.n) != std::string::npos) return p.p;
@@ -277,6 +302,13 @@ void DataManager::onResponse(Req& r, int status, const std::string& body) {
                 const Json& c = t["country"]; tr.country = c.type == Json::OBJ ? c["name"].str() : c.str();
                 m[id] = tr;
             }
+        if (m.size() < 4 && r.httpId && r.step == 0) {   // bu sezon boşsa bir önceki sezon
+            for (auto& l : leagues) if (l.id == r.key && l.year > 2000) {
+                l.year--;
+                send(K_LEAGUE_GAMES, l.id, 1, strf("/Games/list?LeagueId=%lld&Year=%d&Limit=500", (long long)l.id, l.year));
+                return;
+            }
+        }
         auto& v = leagueTeams[r.key];
         v.clear();
         for (auto& kv : m) { v.push_back(kv.second); logoUrls[kv.first] = kv.second.logoUrl; }

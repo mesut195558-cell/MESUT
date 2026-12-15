@@ -1,3 +1,4 @@
+#include <cstdio>
 // Masaüstü testleri: sahneleri çizip PNG kaydeder, simülasyon testlerini koşar
 #include "../src/gfx/renderer.h"
 #include "../src/platform/platform.h"
@@ -315,6 +316,72 @@ static void watchFlow(Offscreen* (*makeOff)(int, int), const std::string& outDir
     shot("mac_hizli");
 }
 
+
+// Dokun ve İttir: santra (konumlar, saat), sağa kaydırma = pas, sol sürükleme = hareket, sağ dokunuş = şut
+static void gestureFlow(Offscreen* (*makeOff)(int, int), const std::string& outDir) {
+    std::remove("/tmp/saha_store/settings.json");
+    int W = 1356, H = 610;
+    Offscreen* off = makeOff(W, H);
+    App app;
+    if (!app.init()) return;
+    app.resize(W, H);
+    double t = 1.0;
+    float u = H / 400.0f;
+    auto run = [&](float sec) { int n = (int)(sec * 60); for (int i = 0; i < n; i++) { t += 1.0 / 60; offBind(off); app.frame(t); } };
+    auto shot = [&](const char* n) { offSave(off, outDir + "/gest_" + n + ".png"); LOGI("ekran: %s", n); };
+    auto tap = [&](float x, float y) { app.pointer(1, 0, x, y); run(0.05f); app.pointer(1, 2, x, y); run(0.05f); };
+    auto swipe = [&](int id, vec2 a, vec2 b, float dur) {
+        app.pointer(id, 0, a.x, a.y); int n = std::max(2, (int)(dur * 60));
+        for (int i = 1; i <= n; i++) { vec2 c = a + (b - a) * ((float)i / n); app.pointer(id, 1, c.x, c.y); run(1.0f / 60); }
+        app.pointer(id, 2, b.x, b.y); run(0.05f);
+    };
+    run(0.5f);
+    tap(30 * u + 130 * u, 168 * u + 18 * u); run(0.4f);
+    float x1 = W - 22 * u;
+    tap(x1 - 250 * u + 120 * u, H - 72 * u + 25 * u); run(1.0f);
+    tap(W * 0.5f, H * 0.5f); run(0.6f);
+    Match* m = app.debugMatch();
+    if (!m) { LOGI("maç yok"); return; }
+    int inCircle = 0;
+    for (int i = 0; i < NALL; i++) if (!m->pl[i].sentOff && length(m->pl[i].pos) < 9.15f) inCircle++;
+    float g0 = m->gameSec;
+    run(2.0f);
+    { int c2 = 0; for (int i = 0; i < NALL; i++) if (!m->pl[i].sentOff && length(m->pl[i].pos) < 9.15f) c2++; LOGI("santra 2 sn sonra: orta yuvarlakta %d oyuncu", c2); }
+    LOGI("santra: orta yuvarlakta %d oyuncu (beklenen 2), bekleme sırasında saat %.1f sn ilerledi (beklenen 0), faz %d, vuran takım %d", inCircle, m->gameSec - g0, m->phase, m->restartTeam);
+    shot("santra");
+    // sağ kaydırma: pas (geriye, ekranın soluna)
+    int own0 = m->ball.owner;
+    swipe(7, vec2(W * 0.78f, H * 0.62f), vec2(W * 0.78f - 110 * u, H * 0.62f + 10 * u), 0.12f);
+    run(2.0f);
+    LOGI("kaydırma pası: önce top %d, sonra top %d (takım %d), faz %d, saat akıyor: %s", own0, m->ball.owner, m->ball.owner >= 0 ? m->pl[m->ball.owner].team : -1, m->phase, m->gameSec - g0 > 0.5f ? "evet" : "hayır");
+    // sol sürükleme: sağa hareket
+    int c = m->controlled;
+    vec2 p0 = c >= 0 ? m->pl[c].pos : vec2();
+    app.pointer(3, 0, W * 0.2f, H * 0.7f);
+    for (int i = 0; i < 60; i++) { app.pointer(3, 1, W * 0.2f + 70 * u * std::min(1.0f, i / 10.0f), H * 0.7f); run(1.0f / 60); }
+    // sağ taraf basılıyken iz çizimi için ekran görüntüsü
+    app.pointer(8, 0, W * 0.75f, H * 0.6f); app.pointer(8, 1, W * 0.75f + 40 * u, H * 0.55f); run(0.05f);
+    shot("hareket");
+    app.pointer(8, 2, W * 0.75f + 40 * u, H * 0.55f);
+    app.pointer(3, 2, W * 0.2f + 70 * u, H * 0.7f); run(0.1f);
+    vec2 p1 = c >= 0 ? m->pl[c].pos : vec2();
+    LOGI("sol sürükleme: kontrol edilen %d, x yönünde %.1f m ilerledi", c, (p1 - p0).x);
+    // sağ dokunuş: şut (top bizdeyse)
+    int sh0 = m->stats[m->userTeam].shots;
+    {   // topu kontrol edilen oyuncuya ver ve sağ tarafa dokun
+        int cc = m->controlled;
+        if (cc >= 0) {
+            Player& q = m->pl[cc];
+            q.pos = vec2(m->dir[m->userTeam] * 30.0f, 4.0f); q.vel = vec2(); q.state = S_MOVE;
+            m->ball.owner = cc; m->ball.pos = vec3(q.pos.x + m->dir[m->userTeam] * 0.5f, pitch::BALL_R, q.pos.y); m->ball.vel = vec3();
+            m->ball.lastTeam = m->userTeam; m->ball.lastTouch = cc; m->phase = PH_PLAY;
+            run(0.1f);
+            tap(W * 0.8f, H * 0.55f); run(1.5f);
+        }
+    }
+    LOGI("sağ dokunuş: şut sayısı %d -> %d", sh0, m->stats[m->userTeam].shots);
+}
+
 // Uçtan uca arayüz akışı: menü -> takım seçimi (sahte SStats) -> maç öncesi -> maç -> duraklat -> devre -> maç sonu
 static void uiFlow(Offscreen* (*makeOff)(int, int), const std::string& outDir) {
     int W = 1356, H = 610;
@@ -424,6 +491,7 @@ int runDesktopTests(int argc, char** argv, Offscreen* (*makeOff)(int, int)) {
     if (cmd == "anims") shotAnims(makeOff, out);
     if (cmd == "match") matchShots(makeOff, out, argc > 3 ? atoi(argv[3]) : 1);
     if (cmd == "ui") uiFlow(makeOff, out);
+    if (cmd == "gesture") gestureFlow(makeOff, out);
     if (cmd == "watch") watchFlow(makeOff, out);
     if (cmd == "pass") { passTest(false); passTest(true); }
     if (cmd == "cams") camFlow(makeOff, out);
