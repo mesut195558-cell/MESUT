@@ -1,0 +1,600 @@
+12-15 15:11:34.847 I/libc    (  484): Requested dump for pid 484 (mediaserver)
+12-15 15:11:34.885 D/EGL_emulation(  912): app_time_stats: avg=1125.79ms min=183.74ms max=2452.77ms count=4
+12-15 15:11:34.934 V/SplashScreenExceptionList(  551): SplashScreen checking exception for package com.mesut.saha3d (target sdk:35) -> false
+12-15 15:11:34.951 W/libc    (  912): Access denied finding property "ro.incremental.enable"
+12-15 15:11:34.963 I/ActivityTaskManager(  551): START u0 {flg=0x10000000 cmp=com.mesut.saha3d/android.app.NativeActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-15 15:11:35.020 V/WindowManagerShell(  912): Transition requested: android.os.BinderProxy@3d603ab TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.mesut.saha3d/android.app.NativeActivity } baseActivity=ComponentInfo{com.mesut.saha3d/android.app.NativeActivity} topActivity=ComponentInfo{com.mesut.saha3d/android.app.NativeActivity} origActivity=null realActivity=ComponentInfo{com.mesut.saha3d/android.app.NativeActivity} numActivities=1 lastActiveTime=43257 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@87fda08} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{d0e75a1 android.app.NativeActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-15 15:11:35.091 I/om.mesut.saha3d( 3766): Using CollectorTypeCC GC.
+12-15 15:11:35.094 W/om.mesut.saha3d( 3766): Unexpected CPU variant for x86: x86_64.
+12-15 15:11:35.094 W/om.mesut.saha3d( 3766): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-15 15:11:35.137 E/om.mesut.saha3d( 3766): Not starting debugger since process cannot load the jdwp agent.
+12-15 15:11:35.260 D/CoreBackPreview(  551): Window{95aa5a u0 Splash Screen com.mesut.saha3d}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@4116bc8, mPriority=0, mIsAnimationCallback=false}
+12-15 15:11:35.580 D/EGL_emulation( 1180): app_time_stats: avg=1395.50ms min=88.65ms max=2702.35ms count=2
+12-15 15:11:35.736 I/ActivityManager(  551): Start proc 3766:com.mesut.saha3d/u0a192 for next-top-activity {com.mesut.saha3d/android.app.NativeActivity}
+12-15 15:11:35.876 D/nativeloader( 3766): Configuring clns-6 for other apk . target_sdk_version=35, uses_libraries=, library_path=/data/app/~~aYkRUDsiQcov9I2crY_J7Q==/com.mesut.saha3d-AvMtpL55I60aHOE1nVz1yQ==/lib/x86_64:/data/app/~~aYkRUDsiQcov9I2crY_J7Q==/com.mesut.saha3d-AvMtpL55I60aHOE1nVz1yQ==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.mesut.saha3d
+12-15 15:11:35.882 V/GraphicsEnvironment( 3766): ANGLE GameManagerService for com.mesut.saha3d: false
+12-15 15:11:35.882 V/GraphicsEnvironment( 3766): com.mesut.saha3d is not listed in per-application setting
+12-15 15:11:35.918 I/libc    ( 1288): Requested dump for pid 1288 (droid.bluetooth)
+12-15 15:11:35.936 D/libEGL  ( 3766): loaded /vendor/lib64/egl/libEGL_emulation.so
+12-15 15:11:35.938 D/libEGL  ( 3766): loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-15 15:11:35.942 D/libEGL  ( 3766): loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-15 15:11:36.121 D/EGL_emulation(  912): app_time_stats: avg=1234.22ms min=1234.22ms max=1234.22ms count=1
+12-15 15:11:36.149 V/WindowManager(  551): Sent Transition #8 createdAt=12-15 15:11:34.909 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.mesut.saha3d/android.app.NativeActivity } baseActivity=ComponentInfo{com.mesut.saha3d/android.app.NativeActivity} topActivity=ComponentInfo{com.mesut.saha3d/android.app.NativeActivity} origActivity=null realActivity=ComponentInfo{com.mesut.saha3d/android.app.NativeActivity} numActivities=1 lastActiveTime=43257 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{8a81575 Task{610156d #8 type=standard A=10192:com.mesut.saha3d}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{398f90a android.app.NativeActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-15 15:11:36.149 V/WindowManager(  551):     info={id=8 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{8a81575 Task{610156d #8 type=standard A=10192:com.mesut.saha3d}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0x5592afe sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0 endFixedRotation=1},{WCT{RemoteToken{bbf457b Task{3751596 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x3dc2a4e sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-15 15:11:36.230 D/nativeloader( 3800): InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-15 15:11:36.239 D/nativeloader( 3800): InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-15 15:11:36.356 D/EGL_emulation( 1938): app_time_stats: avg=1961.77ms min=1961.77ms max=1961.77ms count=1
+12-15 15:11:36.562 D/CarrierSvcBindHelper( 1129): onPackageAdded: com.mesut.saha3d
+12-15 15:11:36.564 D/CoreBackPreview(  551): Window{a59732f u0 com.mesut.saha3d/android.app.NativeActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@80f8359, mPriority=0, mIsAnimationCallback=false}
+12-15 15:11:36.570 V/WindowManager(  551):     info={id=9 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{8a81575 Task{610156d #8 type=standard A=10192:com.mesut.saha3d}}} m=CHANGE f=NONE p=WCT{RemoteToken{2fdceb8 DefaultTaskDisplayArea@55779615}} leash=Surface(name=Task=8)/@0x5592afe sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 2400, 1080) d=0 r=0->1:0},{WCT{RemoteToken{2fdceb8 DefaultTaskDisplayArea@55779615}} m=CHANGE f=NONE p=WCT{RemoteToken{f4e270d Display{#0 state=ON size=2400x1080 ROTATION_90}}} leash=Surface(name=DefaultTaskDisplayArea)/@0x387f149 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 2400, 1080) d=0 r=0->1:-1},{WCT{RemoteToken{f4e270d Display{#0 state=ON size=2400x1080 ROTATION_90}}} m=CHANGE f=IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0xa1fdc12 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 2400, 1080) d=0 r=0->1:3}]}
+12-15 15:11:36.863 I/Saha    ( 3766): pencere 2400x1080 -> yüzey 1200x540
+12-15 15:11:36.989 I/Saha    ( 3766): GL: Android Emulator OpenGL ES Translator (Google SwiftShader) / OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)
+12-15 15:11:37.167 I/Saha    ( 3766): Stadyum: seyirci 32940, ışık 116
+12-15 15:11:37.225 I/Saha    ( 3766): animasyon: 14 klip
+12-15 15:11:37.269 W/ziparchive(  551): Unable to open '/data/app/~~aYkRUDsiQcov9I2crY_J7Q==/com.mesut.saha3d-AvMtpL55I60aHOE1nVz1yQ==/base.dm': No such file or directory
+12-15 15:11:37.285 I/ActivityTaskManager(  551): Displayed com.mesut.saha3d/android.app.NativeActivity for user 0: +2s408ms
+12-15 15:11:37.399 I/ImeTracker(  551): com.mesut.saha3d:285cd59d: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-15 15:11:37.400 I/ImeTracker(  551): com.mesut.saha3d:285cd59d: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-15 15:11:37.412 D/CoreBackPreview(  551): Window{95aa5a u0 Splash Screen com.mesut.saha3d EXITING}: Setting back callback null
+12-15 15:11:37.412 W/InputManager-JNI(  551): Input channel object '95aa5a Splash Screen com.mesut.saha3d (client)' was disposed without first being removed with the input manager!
+12-15 15:11:37.419 D/ImsResolver( 1129): maybeAddedImsService, packageName: com.mesut.saha3d
+12-15 15:11:37.554 D/CarrierSvcBindHelper( 1129): onHandleForceStop: [com.mesut.saha3d]
+12-15 15:11:37.617 I/GoogleInputMethodService( 1683): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.mesut.saha3d fieldId=0 fieldName=null extras=null}, false)
+12-15 15:11:37.706 W/droid.bluetooth( 1114): Core platform API violation: Llibcore/io/Memory;->pokeByte(JB)V from Lcom/google/protobuf/UnsafeUtil; using reflection
+12-15 15:11:37.706 W/droid.bluetooth( 1114): Core platform API violation: Llibcore/io/Memory;->peekByte(J)B from Lcom/google/protobuf/UnsafeUtil; using reflection
+12-15 15:11:37.766 E/ActivityManager(  551): ANR in com.google.android.apps.nexuslauncher (com.google.android.apps.nexuslauncher/.NexusLauncherActivity)
+12-15 15:11:37.767 D/ActivityManager(  551): Completed ANR of com.google.android.apps.nexuslauncher in 7969ms, latency 20ms
+12-15 15:11:37.893 D/CarrierSvcBindHelper( 1129): onPackageModified: com.mesut.saha3d
+12-15 15:11:38.280 D/ImsResolver( 1129): maybeAddedImsService, packageName: com.mesut.saha3d
+12-15 15:11:38.536 I/Saha    ( 3766): sahne hattı: hazır, MSRTT yok, güvenli kip
+12-15 15:11:38.554 D/om.mesut.saha3d( 3766): PlayerBase::PlayerBase()
+12-15 15:11:38.570 I/Saha    ( 3766): pencere 2400x1080 -> yüzey 1200x540
+12-15 15:11:39.039 I/AiAiEcho( 1764): AppFetcherImplV2 updateApps package:[com.mesut.saha3d], userId:[0], reason:[package is added.].
+12-15 15:11:39.046 I/AiAiEcho( 1764): AppFetcherImpl onPackageChanged com.mesut.saha3d.
+12-15 15:11:39.047 I/AiAiEcho( 1764): AppIndexer Package:[com.mesut.saha3d] UserProfile:[0] Enabled:[true].
+12-15 15:11:39.047 I/AiAiEcho( 1764): AppFetcherImplV2 updateApps package:[com.mesut.saha3d], userId:[0], reason:[package is updated.].
+12-15 15:11:39.417 D/libEGL  ( 3949): loaded /vendor/lib64/egl/libEGL_emulation.so
+12-15 15:11:39.418 D/libEGL  ( 3949): loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-15 15:11:39.420 D/libEGL  ( 3949): loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-15 15:11:39.626 D/libEGL  ( 1582): loaded /vendor/lib64/egl/libEGL_emulation.so
+12-15 15:11:39.630 D/libEGL  ( 1582): loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-15 15:11:39.633 D/libEGL  ( 1582): loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-15 15:11:39.814 D/nativeloader( 4005):   com_android_tethering: libandroid_net_connectivity_com_android_net_module_util_jni.so:libcronet.114.0.5735.84.so:libframework-connectivity-jni.so:libframework-connectivity-tiramisu-jni.so:libservice-connectivity.so
+12-15 15:11:40.009 D/EGL_emulation(  912): app_time_stats: avg=1244.87ms min=316.78ms max=2172.96ms count=2
+12-15 15:11:40.076 D/nativeloader( 4031): InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-15 15:11:40.077 D/nativeloader( 4031): InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-15 15:11:40.152 W/OpenGLRenderer( 3949): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-15 15:11:41.294 W/libc    ( 1582): Access denied finding property "ro.incremental.enable"
+12-15 15:11:41.421 D/StrictMode( 1945): 	at libcore.io.BlockGuardOs.access(BlockGuardOs.java:74)
+12-15 15:11:41.421 D/StrictMode( 1945): 	at libcore.io.ForwardingOs.access(ForwardingOs.java:128)
+12-15 15:11:41.421 D/StrictMode( 1945): 	at libcore.io.BlockGuardOs.access(BlockGuardOs.java:74)
+12-15 15:11:41.421 D/StrictMode( 1945): 	at libcore.io.ForwardingOs.access(ForwardingOs.java:128)
+12-15 15:11:41.421 D/StrictMode( 1945): 	at libcore.io.BlockGuardOs.access(BlockGuardOs.java:74)
+12-15 15:11:41.421 D/StrictMode( 1945): 	at libcore.io.ForwardingOs.access(ForwardingOs.java:128)
+12-15 15:11:41.833 W/system_server(  551): Core platform API violation: Llibcore/io/Memory;->pokeByte(JB)V from Lcom/android/permission/jarjar/com/google/protobuf/UnsafeUtil; using reflection
+12-15 15:11:41.833 W/system_server(  551): Core platform API violation: Llibcore/io/Memory;->peekByte(J)B from Lcom/android/permission/jarjar/com/google/protobuf/UnsafeUtil; using reflection
+12-15 15:11:42.523 W/libc    ( 1582): Access denied finding property "ro.hardware.chipname"
+12-15 15:11:42.698 D/nativeloader( 4259): InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-15 15:11:42.698 D/nativeloader( 4259): InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-15 15:11:42.784 D/nativeloader( 4291): InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-15 15:11:42.785 D/nativeloader( 4291): InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-15 15:11:42.898 W/libc    ( 2967): Access denied finding property "persist.adb.tls_server.enable"
+12-15 15:11:42.898 W/libc    ( 2967): Access denied finding property "service.adb.tls.port"
+12-15 15:11:43.260 D/libEGL  ( 2967): loaded /vendor/lib64/egl/libEGL_emulation.so
+12-15 15:11:43.261 D/libEGL  ( 2967): loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-15 15:11:43.262 D/libEGL  ( 2967): loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-15 15:11:43.599 D/EGL_emulation(  912): app_time_stats: avg=3589.94ms min=3589.94ms max=3589.94ms count=1
+12-15 15:11:43.967 D/nativeloader( 4373): InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-15 15:11:43.970 D/nativeloader( 4373): InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-15 15:11:44.352 W/SnapshotHandler( 1938): 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-15 15:11:44.352 W/SnapshotHandler( 1938): 	at libcore.io.Linux.open(Native Method)
+12-15 15:11:44.352 W/SnapshotHandler( 1938): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-15 15:11:44.352 W/SnapshotHandler( 1938): 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-15 15:11:44.352 W/SnapshotHandler( 1938): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-15 15:11:44.352 W/SnapshotHandler( 1938): 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-15 15:11:44.497 W/SnapshotHandler( 1938): 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-15 15:11:44.497 W/SnapshotHandler( 1938): 	at libcore.io.Linux.open(Native Method)
+12-15 15:11:44.497 W/SnapshotHandler( 1938): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-15 15:11:44.497 W/SnapshotHandler( 1938): 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-15 15:11:44.497 W/SnapshotHandler( 1938): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-15 15:11:44.497 W/SnapshotHandler( 1938): 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-15 15:11:44.512 I/Saha    ( 3766): fps 0.8 (1200x540)
+12-15 15:11:44.523 D/EGL_emulation( 3766): app_time_stats: avg=793.54ms min=745.59ms max=830.36ms count=3
+12-15 15:11:44.967 D/nativeloader( 4421): InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-15 15:11:44.974 D/nativeloader( 4421): InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-15 15:11:45.278 D/EGL_emulation(  912): app_time_stats: avg=1675.13ms min=1675.13ms max=1675.13ms count=1
+12-15 15:11:46.040 D/EGL_emulation( 3766): app_time_stats: avg=758.24ms min=741.34ms max=775.14ms count=2
+12-15 15:11:46.298 D/nativeloader( 4527): InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-15 15:11:46.298 D/nativeloader( 4527): InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-15 15:11:47.477 I/FontLog ( 1527): Package com.mesut.saha3d has no metadata [CONTEXT service_id=132 ]
+12-15 15:11:47.527 I/BlockstoreStorage( 1582): Clearing Blockstore Data for package com.mesut.saha3d [CONTEXT service_id=258 ]
+12-15 15:11:47.892 D/EGL_emulation( 3766): app_time_stats: avg=926.41ms min=707.84ms max=1144.98ms count=2
+12-15 15:11:47.893 I/Saha    ( 3766): takım gücü Galatasaray: lig Süper Lig (düzey 72), glicko 1765 -> 86.0
+12-15 15:11:47.896 I/Saha    ( 3766): takım gücü Fenerbahçe: lig Süper Lig (düzey 72), glicko 1690 -> 82.6
+12-15 15:11:48.022 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:11:48.386 W/FileUtils(  551): 	at libcore.io.Linux.chmod(Native Method)
+12-15 15:11:48.386 W/FileUtils(  551): 	at libcore.io.ForwardingOs.chmod(ForwardingOs.java:165)
+12-15 15:11:48.386 W/FileUtils(  551): 	at libcore.io.BlockGuardOs.chmod(BlockGuardOs.java:83)
+12-15 15:11:48.441 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:11:49.076 D/EGL_emulation( 3766): app_time_stats: avg=591.74ms min=582.10ms max=601.37ms count=2
+12-15 15:11:49.620 I/SemanticLocation( 1527): 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-15 15:11:49.620 I/SemanticLocation( 1527): 	at libcore.io.Linux.open(Native Method)
+12-15 15:11:49.620 I/SemanticLocation( 1527): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-15 15:11:49.620 I/SemanticLocation( 1527): 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-15 15:11:49.620 I/SemanticLocation( 1527): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-15 15:11:49.620 I/SemanticLocation( 1527): 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-15 15:11:49.621 I/SemanticLocation( 1527): 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-15 15:11:49.621 I/SemanticLocation( 1527): 	at libcore.io.Linux.open(Native Method)
+12-15 15:11:49.621 I/SemanticLocation( 1527): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-15 15:11:49.621 I/SemanticLocation( 1527): 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-15 15:11:49.621 I/SemanticLocation( 1527): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-15 15:11:49.621 I/SemanticLocation( 1527): 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-15 15:11:49.628 I/Saha    ( 3766): fps 1.3 (1200x540)
+12-15 15:11:49.776 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:11:50.228 D/EGL_emulation( 3766): app_time_stats: avg=576.05ms min=557.57ms max=594.54ms count=2
+12-15 15:11:50.315 W/libc    ( 2967): Access denied finding property "persist.adb.tls_server.enable"
+12-15 15:11:50.322 W/libc    ( 2967): Access denied finding property "service.adb.tls.port"
+12-15 15:11:50.431 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:11:50.431 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:11:50.469 I/SemanticLocation( 1527): 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-15 15:11:50.469 I/SemanticLocation( 1527): 	at libcore.io.Linux.open(Native Method)
+12-15 15:11:50.469 I/SemanticLocation( 1527): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-15 15:11:50.469 I/SemanticLocation( 1527): 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-15 15:11:50.469 I/SemanticLocation( 1527): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-15 15:11:50.469 I/SemanticLocation( 1527): 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-15 15:11:50.672 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:11:51.159 I/ContentCaptureHelper( 3949): Setting logging level to DEBUG
+12-15 15:11:51.184 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:11:51.293 D/EGL_emulation( 3766): app_time_stats: avg=532.21ms min=453.54ms max=610.88ms count=2
+12-15 15:11:51.781 W/ssioncontroller(  913): Core platform API violation: Llibcore/io/Memory;->pokeByte(JB)V from Lcom/google/protobuf/UnsafeUtil; using reflection
+12-15 15:11:51.781 W/ssioncontroller(  913): Core platform API violation: Llibcore/io/Memory;->peekByte(J)B from Lcom/google/protobuf/UnsafeUtil; using reflection
+12-15 15:11:51.818 D/nativeloader( 4725): InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-15 15:11:51.828 D/nativeloader( 4725): InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-15 15:11:51.960 D/nativeloader( 4723): InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-15 15:11:51.960 D/nativeloader( 4723): InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-15 15:11:52.368 D/nativeloader( 4751): InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-15 15:11:52.369 D/nativeloader( 4751): InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-15 15:11:52.390 D/nativeloader( 4726):   com_android_tethering: libandroid_net_connectivity_com_android_net_module_util_jni.so:libcronet.114.0.5735.84.so:libframework-connectivity-jni.so:libframework-connectivity-tiramisu-jni.so:libservice-connectivity.so
+12-15 15:11:52.626 D/EGL_emulation( 3766): app_time_stats: avg=444.38ms min=439.94ms max=449.01ms count=3
+12-15 15:11:53.299 I/Launcher.IconCache( 3949): Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.mesut.saha3d/android.app.NativeActivity}
+12-15 15:11:53.548 D/EGL_emulation(  912): app_time_stats: avg=8269.77ms min=8269.77ms max=8269.77ms count=1
+12-15 15:11:54.036 D/EGL_emulation( 3766): app_time_stats: avg=466.50ms min=459.50ms max=478.70ms count=3
+12-15 15:11:55.085 D/EGL_emulation(  912): app_time_stats: avg=1537.62ms min=1537.62ms max=1537.62ms count=1
+12-15 15:11:55.090 I/Saha    ( 3766): fps 2.0 (1200x540)
+12-15 15:11:55.092 D/EGL_emulation( 3766): app_time_stats: avg=528.23ms min=498.83ms max=557.64ms count=2
+12-15 15:11:56.260 D/EGL_emulation( 3766): app_time_stats: avg=583.98ms min=572.08ms max=595.88ms count=2
+12-15 15:11:56.264 W/libc    ( 1582): Access denied finding property "ro.hardware.chipname"
+12-15 15:11:56.291 W/libc    ( 2967): Access denied finding property "persist.adb.tls_server.enable"
+12-15 15:11:56.292 W/libc    ( 2967): Access denied finding property "service.adb.tls.port"
+12-15 15:11:57.290 D/EGL_emulation( 3766): app_time_stats: avg=514.87ms min=422.83ms max=606.91ms count=2
+12-15 15:11:57.929 I/SemanticLocation( 1527): 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-15 15:11:57.929 I/SemanticLocation( 1527): 	at libcore.io.Linux.open(Native Method)
+12-15 15:11:57.929 I/SemanticLocation( 1527): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-15 15:11:57.929 I/SemanticLocation( 1527): 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-15 15:11:57.929 I/SemanticLocation( 1527): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-15 15:11:57.929 I/SemanticLocation( 1527): 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-15 15:11:57.998 I/SemanticLocation( 1527): 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-15 15:11:57.998 I/SemanticLocation( 1527): 	at libcore.io.Linux.open(Native Method)
+12-15 15:11:57.998 I/SemanticLocation( 1527): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-15 15:11:57.998 I/SemanticLocation( 1527): 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-15 15:11:57.998 I/SemanticLocation( 1527): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-15 15:11:57.998 I/SemanticLocation( 1527): 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-15 15:11:58.359 W/libc    ( 2967): Access denied finding property "persist.adb.tls_server.enable"
+12-15 15:11:58.371 W/libc    ( 2967): Access denied finding property "service.adb.tls.port"
+12-15 15:11:58.426 D/EGL_emulation( 3766): app_time_stats: avg=567.98ms min=389.26ms max=746.70ms count=2
+12-15 15:11:59.571 D/EGL_emulation(  912): app_time_stats: avg=4483.78ms min=4483.78ms max=4483.78ms count=1
+12-15 15:11:59.692 D/EGL_emulation( 3766): app_time_stats: avg=633.16ms min=440.61ms max=825.70ms count=2
+12-15 15:11:59.704 W/libc    ( 2967): Access denied finding property "persist.adb.tls_server.enable"
+12-15 15:11:59.714 W/libc    ( 2967): Access denied finding property "service.adb.tls.port"
+12-15 15:12:00.077 I/Saha    ( 3766): fps 1.8 (1200x540)
+12-15 15:12:00.686 W/libc    ( 2967): Access denied finding property "persist.adb.tls_server.enable"
+12-15 15:12:00.687 W/libc    ( 2967): Access denied finding property "service.adb.tls.port"
+12-15 15:12:00.984 D/EGL_emulation( 3766): app_time_stats: avg=430.62ms min=389.00ms max=454.01ms count=3
+12-15 15:12:01.910 W/OpenGLRenderer( 3949): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-15 15:12:02.267 D/EGL_emulation( 3766): app_time_stats: avg=427.45ms min=346.36ms max=479.86ms count=3
+12-15 15:12:03.684 D/EGL_emulation( 3766): app_time_stats: avg=466.12ms min=407.61ms max=544.85ms count=3
+12-15 15:12:03.686 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:12:03.694 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:12:03.818 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:12:05.149 D/EGL_emulation( 3766): app_time_stats: avg=488.31ms min=371.95ms max=549.29ms count=3
+12-15 15:12:05.243 W/libc    ( 2967): Access denied finding property "persist.adb.tls_server.enable"
+12-15 15:12:05.244 W/libc    ( 2967): Access denied finding property "service.adb.tls.port"
+12-15 15:12:06.021 I/Saha    ( 3766): fps 2.2 (1200x540)
+12-15 15:12:06.653 D/EGL_emulation( 3766): app_time_stats: avg=751.87ms min=629.03ms max=874.70ms count=2
+12-15 15:12:06.883 W/libc    ( 2967): Access denied finding property "persist.adb.tls_server.enable"
+12-15 15:12:06.883 W/libc    ( 2967): Access denied finding property "service.adb.tls.port"
+12-15 15:12:07.843 E/RecoverySnapshotStorage(  551): 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-15 15:12:07.843 E/RecoverySnapshotStorage(  551): 	at libcore.io.Linux.open(Native Method)
+12-15 15:12:07.843 E/RecoverySnapshotStorage(  551): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-15 15:12:07.843 E/RecoverySnapshotStorage(  551): 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-15 15:12:07.843 E/RecoverySnapshotStorage(  551): 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-15 15:12:07.929 D/EGL_emulation( 3766): app_time_stats: avg=425.32ms min=400.02ms max=448.18ms count=3
+12-15 15:12:08.177 D/nativeloader( 5077): InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-15 15:12:08.177 D/nativeloader( 5077): InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-15 15:12:08.513 E/RecoverySnapshotStorage(  551): 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-15 15:12:08.513 E/RecoverySnapshotStorage(  551): 	at libcore.io.Linux.open(Native Method)
+12-15 15:12:08.513 E/RecoverySnapshotStorage(  551): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-15 15:12:08.513 E/RecoverySnapshotStorage(  551): 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-15 15:12:08.513 E/RecoverySnapshotStorage(  551): 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-15 15:12:08.961 D/EGL_emulation( 3766): app_time_stats: avg=515.69ms min=409.67ms max=621.72ms count=2
+12-15 15:12:10.224 D/EGL_emulation(  912): app_time_stats: avg=5326.61ms min=935.79ms max=9717.44ms count=2
+12-15 15:12:10.266 D/EGL_emulation( 3766): app_time_stats: avg=652.44ms min=423.95ms max=880.93ms count=2
+12-15 15:12:10.725 W/libc    ( 2967): Access denied finding property "persist.adb.tls_server.enable"
+12-15 15:12:10.733 W/libc    ( 2967): Access denied finding property "service.adb.tls.port"
+12-15 15:12:10.775 I/Saha    ( 3766): fps 1.8 (1200x540)
+12-15 15:12:11.659 D/EGL_emulation( 3766): app_time_stats: avg=464.57ms min=411.30ms max=515.51ms count=3
+12-15 15:12:13.121 D/EGL_emulation( 3766): app_time_stats: avg=487.07ms min=409.02ms max=593.54ms count=3
+12-15 15:12:13.328 W/libc    ( 2967): Access denied finding property "persist.adb.tls_server.enable"
+12-15 15:12:13.334 W/libc    ( 2967): Access denied finding property "service.adb.tls.port"
+12-15 15:12:13.516 D/EGL_emulation(  912): app_time_stats: avg=3291.23ms min=3291.23ms max=3291.23ms count=1
+12-15 15:12:14.456 D/EGL_emulation( 3766): app_time_stats: avg=445.02ms min=401.25ms max=501.14ms count=3
+12-15 15:12:14.944 E/RecoverySnapshotStorage(  551): 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-15 15:12:14.944 E/RecoverySnapshotStorage(  551): 	at libcore.io.Linux.open(Native Method)
+12-15 15:12:14.944 E/RecoverySnapshotStorage(  551): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-15 15:12:14.944 E/RecoverySnapshotStorage(  551): 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-15 15:12:14.944 E/RecoverySnapshotStorage(  551): 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-15 15:12:15.567 D/EGL_emulation( 3766): app_time_stats: avg=370.37ms min=342.56ms max=398.43ms count=3
+12-15 15:12:15.958 I/Saha    ( 3766): fps 2.3 (1200x540)
+12-15 15:12:16.851 D/EGL_emulation( 3766): app_time_stats: avg=428.00ms min=381.45ms max=509.86ms count=3
+12-15 15:12:16.947 W/libc    ( 2967): Access denied finding property "persist.adb.tls_server.enable"
+12-15 15:12:16.947 W/libc    ( 2967): Access denied finding property "service.adb.tls.port"
+12-15 15:12:17.853 D/EGL_emulation( 3766): app_time_stats: avg=500.91ms min=491.21ms max=510.62ms count=2
+12-15 15:12:18.226 D/EGL_emulation(  912): app_time_stats: avg=4710.15ms min=4710.15ms max=4710.15ms count=1
+12-15 15:12:19.219 D/EGL_emulation( 3766): app_time_stats: avg=455.25ms min=432.99ms max=467.37ms count=3
+12-15 15:12:20.453 D/EGL_emulation( 3766): app_time_stats: avg=411.33ms min=363.60ms max=462.97ms count=3
+12-15 15:12:21.269 I/Saha    ( 3766): fps 2.3 (1200x540)
+12-15 15:12:21.656 D/EGL_emulation( 3766): app_time_stats: avg=401.10ms min=383.78ms max=414.74ms count=3
+12-15 15:12:22.918 D/EGL_emulation( 3766): app_time_stats: avg=420.61ms min=387.41ms max=473.58ms count=3
+12-15 15:12:24.311 D/EGL_emulation( 3766): app_time_stats: avg=464.25ms min=423.70ms max=528.64ms count=3
+12-15 15:12:26.072 D/EGL_emulation( 3766): app_time_stats: avg=1760.58ms min=1760.58ms max=1760.58ms count=1
+12-15 15:12:26.503 I/Saha    ( 3766): fps 1.7 (1200x540)
+12-15 15:12:27.513 D/EGL_emulation( 3766): app_time_stats: avg=480.33ms min=434.97ms max=528.82ms count=3
+12-15 15:12:27.933 D/nativeloader( 5390): InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-15 15:12:27.934 D/nativeloader( 5390): InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-15 15:12:28.117 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:12:28.118 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:12:28.118 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:12:28.124 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:12:28.166 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:12:28.200 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:12:28.201 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:12:28.201 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:12:28.202 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:12:28.356 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:12:28.402 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:12:28.605 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:12:28.832 D/EGL_emulation( 3766): app_time_stats: avg=439.77ms min=411.80ms max=484.08ms count=3
+12-15 15:12:29.742 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:12:30.166 D/EGL_emulation( 3766): app_time_stats: avg=444.43ms min=398.59ms max=513.75ms count=3
+12-15 15:12:31.451 D/EGL_emulation( 3766): app_time_stats: avg=428.36ms min=409.47ms max=456.23ms count=3
+12-15 15:12:31.891 I/Saha    ( 3766): fps 2.2 (1200x540)
+12-15 15:12:32.758 D/EGL_emulation( 3766): app_time_stats: avg=435.54ms min=398.76ms max=456.74ms count=3
+12-15 15:12:33.420 I/ContentCaptureHelper( 3949): Setting logging level to DEBUG
+12-15 15:12:34.053 D/EGL_emulation( 3766): app_time_stats: avg=427.93ms min=403.67ms max=448.14ms count=3
+12-15 15:12:34.894 D/EGL_emulation(  912): app_time_stats: avg=3323.98ms min=6.29ms max=16117.37ms count=5
+12-15 15:12:35.463 D/EGL_emulation( 3766): app_time_stats: avg=470.10ms min=412.08ms max=552.85ms count=3
+12-15 15:12:36.011 D/nativeloader( 5607): InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-15 15:12:36.013 D/nativeloader( 5607): InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-15 15:12:36.702 D/EGL_emulation( 3766): app_time_stats: avg=410.66ms min=396.14ms max=433.27ms count=3
+12-15 15:12:36.737 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:12:36.741 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:12:36.741 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:12:36.746 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:12:36.747 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:12:36.756 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:12:36.756 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:12:36.757 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:12:36.763 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:12:36.797 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:12:36.826 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:12:37.122 I/Saha    ( 3766): fps 2.3 (1200x540)
+12-15 15:12:37.170 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:12:37.952 D/EGL_emulation( 3766): app_time_stats: avg=415.14ms min=402.41ms max=422.78ms count=3
+12-15 15:12:38.140 W/libc    ( 1135): Access denied finding property "ro.vendor.aware_available"
+12-15 15:12:38.830 D/nativeloader( 5723): InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-15 15:12:38.830 D/nativeloader( 5723): InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-15 15:12:38.879 D/nativeloader( 5712):   com_android_tethering: libandroid_net_connectivity_com_android_net_module_util_jni.so:libcronet.114.0.5735.84.so:libframework-connectivity-jni.so:libframework-connectivity-tiramisu-jni.so:libservice-connectivity.so
+12-15 15:12:38.943 D/nativeloader( 5743):   com_android_tethering: libandroid_net_connectivity_com_android_net_module_util_jni.so:libcronet.114.0.5735.84.so:libframework-connectivity-jni.so:libframework-connectivity-tiramisu-jni.so:libservice-connectivity.so
+12-15 15:12:39.310 D/EGL_emulation( 3766): app_time_stats: avg=451.74ms min=397.40ms max=551.15ms count=3
+12-15 15:12:40.168 D/EGL_emulation(  912): app_time_stats: avg=5269.21ms min=5269.21ms max=5269.21ms count=1
+12-15 15:12:40.646 D/EGL_emulation( 3766): app_time_stats: avg=445.31ms min=418.11ms max=485.46ms count=3
+12-15 15:12:41.928 D/EGL_emulation( 3766): app_time_stats: avg=427.34ms min=380.37ms max=509.26ms count=3
+12-15 15:12:42.417 I/Saha    ( 3766): fps 2.3 (1200x540)
+12-15 15:12:43.580 D/EGL_emulation( 3766): app_time_stats: avg=550.70ms min=469.07ms max=692.92ms count=3
+12-15 15:12:44.938 D/EGL_emulation( 3766): app_time_stats: avg=452.62ms min=425.82ms max=466.17ms count=3
+12-15 15:12:45.546 W/libc    ( 2967): Access denied finding property "persist.adb.tls_server.enable"
+12-15 15:12:45.560 W/libc    ( 2967): Access denied finding property "service.adb.tls.port"
+12-15 15:12:46.147 D/EGL_emulation( 3766): app_time_stats: avg=402.89ms min=365.18ms max=447.86ms count=3
+12-15 15:12:47.210 D/EGL_emulation( 3766): app_time_stats: avg=530.15ms min=467.55ms max=592.76ms count=2
+12-15 15:12:47.617 I/Saha    ( 3766): fps 2.1 (1200x540)
+12-15 15:12:48.004 D/nativeloader( 6100): InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-15 15:12:48.004 D/nativeloader( 6100): InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-15 15:12:48.458 D/EGL_emulation( 3766): app_time_stats: avg=409.26ms min=391.99ms max=427.63ms count=3
+12-15 15:12:49.033 D/nativeloader( 6179): InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-15 15:12:49.034 D/nativeloader( 6179): InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-15 15:12:49.790 D/EGL_emulation( 3766): app_time_stats: avg=443.97ms min=401.67ms max=520.39ms count=3
+12-15 15:12:50.017 D/nativeloader( 6279): InitLlndkLibrariesProduct: libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libRS.so:libandroid_net.so:libbinder_ndk.so:libc.so:libcgrouprc.so:libclang_rt.asan-x86_64-android.so:libcom.android.tethering.connectivity_native.so:libdl.so:libft2.so:liblog.so:libm.so:libmediandk.so:libnativewindow.so:libneuralnetworks.so:libselinux.so:libsync.so:libvndksupport.so:libvulkan.so
+12-15 15:12:50.017 D/nativeloader( 6279): InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-15 15:12:51.031 D/EGL_emulation( 3766): app_time_stats: avg=413.54ms min=396.05ms max=440.81ms count=3
+12-15 15:12:51.309 W/libc    ( 6179): Access denied finding property "ro.hardware.chipname"
+12-15 15:12:51.382 D/libEGL  ( 6179): loaded /vendor/lib64/egl/libEGL_emulation.so
+12-15 15:12:51.383 D/libEGL  ( 6179): loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-15 15:12:51.385 D/libEGL  ( 6179): loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-15 15:12:52.142 I/SemanticLocation( 6100): 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-15 15:12:52.142 I/SemanticLocation( 6100): 	at libcore.io.Linux.open(Native Method)
+12-15 15:12:52.142 I/SemanticLocation( 6100): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-15 15:12:52.142 I/SemanticLocation( 6100): 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-15 15:12:52.142 I/SemanticLocation( 6100): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-15 15:12:52.142 I/SemanticLocation( 6100): 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-15 15:12:52.315 I/SemanticLocation( 6100): 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-15 15:12:52.315 I/SemanticLocation( 6100): 	at libcore.io.Linux.open(Native Method)
+12-15 15:12:52.315 I/SemanticLocation( 6100): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-15 15:12:52.315 I/SemanticLocation( 6100): 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-15 15:12:52.315 I/SemanticLocation( 6100): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-15 15:12:52.315 I/SemanticLocation( 6100): 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-15 15:12:52.354 D/EGL_emulation( 3766): app_time_stats: avg=440.91ms min=413.85ms max=454.49ms count=3
+12-15 15:12:52.774 I/Saha    ( 3766): fps 2.3 (1200x540)
+12-15 15:12:53.709 D/EGL_emulation( 3766): app_time_stats: avg=451.71ms min=423.54ms max=507.86ms count=3
+12-15 15:12:55.074 D/EGL_emulation( 3766): app_time_stats: avg=455.17ms min=406.23ms max=548.37ms count=3
+12-15 15:12:55.448 W/libc    ( 2967): Access denied finding property "persist.adb.tls_server.enable"
+12-15 15:12:55.458 W/libc    ( 2967): Access denied finding property "service.adb.tls.port"
+12-15 15:12:56.255 D/EGL_emulation( 3766): app_time_stats: avg=389.10ms min=363.23ms max=413.60ms count=3
+12-15 15:12:57.249 E/RecoverySnapshotStorage(  551): 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-15 15:12:57.249 E/RecoverySnapshotStorage(  551): 	at libcore.io.Linux.open(Native Method)
+12-15 15:12:57.249 E/RecoverySnapshotStorage(  551): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-15 15:12:57.249 E/RecoverySnapshotStorage(  551): 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-15 15:12:57.249 E/RecoverySnapshotStorage(  551): 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-15 15:12:57.252 W/libc    ( 6179): Access denied finding property "ro.incremental.enable"
+12-15 15:12:57.489 D/EGL_emulation( 3766): app_time_stats: avg=411.07ms min=399.97ms max=420.00ms count=3
+12-15 15:12:57.916 I/Saha    ( 3766): fps 2.3 (1200x540)
+12-15 15:12:58.533 W/libc    ( 6179): Access denied finding property "ro.hardware.chipname"
+12-15 15:12:58.820 D/EGL_emulation( 3766): app_time_stats: avg=443.79ms min=406.81ms max=493.08ms count=3
+12-15 15:12:59.615 W/libc    ( 2967): Access denied finding property "persist.adb.tls_server.enable"
+12-15 15:12:59.629 W/libc    ( 2967): Access denied finding property "service.adb.tls.port"
+12-15 15:13:00.184 D/EGL_emulation(  912): app_time_stats: avg=20015.77ms min=20015.77ms max=20015.77ms count=1
+12-15 15:13:00.193 D/EGL_emulation( 3766): app_time_stats: avg=457.64ms min=448.08ms max=468.41ms count=3
+12-15 15:13:00.290 I/SemanticLocation( 6100): 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-15 15:13:00.290 I/SemanticLocation( 6100): 	at libcore.io.Linux.open(Native Method)
+12-15 15:13:00.290 I/SemanticLocation( 6100): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-15 15:13:00.290 I/SemanticLocation( 6100): 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-15 15:13:00.290 I/SemanticLocation( 6100): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-15 15:13:00.290 I/SemanticLocation( 6100): 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-15 15:13:00.447 I/SemanticLocation( 6100): 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-15 15:13:00.447 I/SemanticLocation( 6100): 	at libcore.io.Linux.open(Native Method)
+12-15 15:13:00.447 I/SemanticLocation( 6100): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-15 15:13:00.447 I/SemanticLocation( 6100): 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-15 15:13:00.447 I/SemanticLocation( 6100): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-15 15:13:00.447 I/SemanticLocation( 6100): 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-15 15:13:01.521 D/EGL_emulation( 3766): app_time_stats: avg=442.60ms min=434.76ms max=455.36ms count=3
+12-15 15:13:02.841 D/EGL_emulation( 3766): app_time_stats: avg=439.92ms min=430.35ms max=457.14ms count=3
+12-15 15:13:03.483 W/libc    ( 2967): Access denied finding property "persist.adb.tls_server.enable"
+12-15 15:13:03.483 W/libc    ( 2967): Access denied finding property "service.adb.tls.port"
+12-15 15:13:03.485 I/Saha    ( 3766): fps 2.2 (1200x540)
+12-15 15:13:03.899 D/EGL_emulation( 3766): app_time_stats: avg=529.31ms min=408.43ms max=650.19ms count=2
+12-15 15:13:05.166 D/EGL_emulation( 3766): app_time_stats: avg=420.15ms min=405.54ms max=436.46ms count=3
+12-15 15:13:06.407 D/EGL_emulation( 3766): app_time_stats: avg=412.85ms min=381.64ms max=460.64ms count=3
+12-15 15:13:07.550 D/EGL_emulation( 3766): app_time_stats: avg=378.02ms min=373.67ms max=382.24ms count=3
+12-15 15:13:08.356 D/EGL_emulation(  912): app_time_stats: avg=8171.61ms min=8171.61ms max=8171.61ms count=1
+12-15 15:13:08.365 I/Saha    ( 3766): fps 2.3 (1200x540)
+12-15 15:13:08.778 D/EGL_emulation( 3766): app_time_stats: avg=409.26ms min=400.41ms max=416.44ms count=3
+12-15 15:13:10.155 D/EGL_emulation( 3766): app_time_stats: avg=458.94ms min=417.71ms max=481.39ms count=3
+12-15 15:13:11.349 D/EGL_emulation( 3766): app_time_stats: avg=398.10ms min=384.00ms max=423.40ms count=3
+12-15 15:13:12.687 D/EGL_emulation( 3766): app_time_stats: avg=445.91ms min=396.06ms max=522.09ms count=3
+12-15 15:13:12.696 D/EGL_emulation(  912): app_time_stats: avg=4340.59ms min=4340.59ms max=4340.59ms count=1
+12-15 15:13:13.519 I/Saha    ( 3766): fps 2.3 (1200x540)
+12-15 15:13:13.955 D/EGL_emulation( 3766): app_time_stats: avg=421.93ms min=409.93ms max=433.21ms count=3
+12-15 15:13:15.330 D/EGL_emulation( 3766): app_time_stats: avg=458.32ms min=423.10ms max=513.98ms count=3
+12-15 15:13:16.520 D/EGL_emulation( 3766): app_time_stats: avg=396.53ms min=355.41ms max=423.02ms count=3
+12-15 15:13:17.647 D/EGL_emulation( 3766): app_time_stats: avg=375.56ms min=336.64ms max=400.83ms count=3
+12-15 15:13:18.721 I/Saha    ( 3766): fps 2.4 (1200x540)
+12-15 15:13:18.722 D/EGL_emulation( 3766): app_time_stats: avg=358.60ms min=304.90ms max=413.56ms count=3
+12-15 15:13:19.888 D/EGL_emulation( 3766): app_time_stats: avg=388.40ms min=365.21ms max=402.44ms count=3
+12-15 15:13:20.982 D/EGL_emulation( 3766): app_time_stats: avg=364.58ms min=357.14ms max=369.13ms count=3
+12-15 15:13:22.068 D/EGL_emulation( 3766): app_time_stats: avg=361.89ms min=340.12ms max=376.07ms count=3
+12-15 15:13:23.174 D/EGL_emulation( 3766): app_time_stats: avg=368.47ms min=336.38ms max=390.97ms count=3
+12-15 15:13:23.970 I/Saha    ( 3766): fps 2.7 (1200x540)
+12-15 15:13:24.482 D/EGL_emulation( 3766): app_time_stats: avg=434.75ms min=378.65ms max=504.31ms count=3
+12-15 15:13:25.575 D/EGL_emulation( 3766): app_time_stats: avg=546.60ms min=470.04ms max=623.15ms count=2
+12-15 15:13:26.944 D/EGL_emulation( 3766): app_time_stats: avg=454.65ms min=385.72ms max=506.40ms count=3
+12-15 15:13:28.241 D/EGL_emulation( 3766): app_time_stats: avg=431.46ms min=393.95ms max=450.63ms count=3
+12-15 15:13:29.194 I/Saha    ( 3766): fps 2.1 (1200x540)
+12-15 15:13:29.614 D/EGL_emulation( 3766): app_time_stats: avg=457.57ms min=418.74ms max=525.76ms count=3
+12-15 15:13:30.901 D/EGL_emulation( 3766): app_time_stats: avg=428.95ms min=398.22ms max=469.78ms count=3
+12-15 15:13:32.082 D/EGL_emulation( 3766): app_time_stats: avg=393.52ms min=367.69ms max=408.61ms count=3
+12-15 15:13:33.302 D/EGL_emulation( 3766): app_time_stats: avg=406.65ms min=368.32ms max=425.89ms count=3
+12-15 15:13:34.435 I/Saha    ( 3766): fps 2.4 (1200x540)
+12-15 15:13:34.439 D/EGL_emulation( 3766): app_time_stats: avg=378.82ms min=349.30ms max=404.14ms count=3
+12-15 15:13:35.509 D/EGL_emulation( 3766): app_time_stats: avg=356.80ms min=339.84ms max=370.03ms count=3
+12-15 15:13:36.721 D/EGL_emulation( 3766): app_time_stats: avg=403.97ms min=359.86ms max=440.87ms count=3
+12-15 15:13:38.037 D/EGL_emulation( 3766): app_time_stats: avg=328.83ms min=311.82ms max=356.59ms count=4
+12-15 15:13:39.156 D/EGL_emulation( 3766): app_time_stats: avg=373.14ms min=325.08ms max=429.79ms count=3
+12-15 15:13:39.536 I/Saha    ( 3766): fps 2.8 (1200x540)
+12-15 15:13:40.310 D/EGL_emulation( 3766): app_time_stats: avg=383.03ms min=374.46ms max=393.64ms count=3
+12-15 15:13:41.414 D/EGL_emulation( 3766): app_time_stats: avg=368.03ms min=323.66ms max=395.62ms count=3
+12-15 15:13:42.615 D/EGL_emulation( 3766): app_time_stats: avg=398.11ms min=362.58ms max=428.37ms count=3
+12-15 15:13:43.827 D/EGL_emulation( 3766): app_time_stats: avg=403.03ms min=382.59ms max=435.72ms count=3
+12-15 15:13:44.581 I/Saha    ( 3766): fps 2.6 (1200x540)
+12-15 15:13:44.964 D/EGL_emulation( 3766): app_time_stats: avg=379.16ms min=374.35ms max=385.59ms count=3
+12-15 15:13:46.206 D/EGL_emulation( 3766): app_time_stats: avg=413.98ms min=384.24ms max=448.92ms count=3
+12-15 15:13:47.530 D/EGL_emulation( 3766): app_time_stats: avg=439.37ms min=408.20ms max=481.86ms count=3
+12-15 15:13:48.911 D/EGL_emulation( 3766): app_time_stats: avg=460.41ms min=454.22ms max=467.08ms count=3
+12-15 15:13:49.775 I/Saha    ( 3766): fps 2.3 (1200x540)
+12-15 15:13:50.225 D/EGL_emulation( 3766): app_time_stats: avg=437.69ms min=430.39ms max=448.02ms count=3
+12-15 15:13:50.649 I/ActivityManager(  551): Force stopping com.mesut.saha3d appid=10192 user=0: from pid 6807
+12-15 15:13:50.651 I/ActivityManager(  551): Killing 3766:com.mesut.saha3d/u0a192 (adj 0): stop com.mesut.saha3d due to from pid 6807
+12-15 15:13:50.651 W/ActivityTaskManager(  551): Force removing ActivityRecord{b5298bc u0 com.mesut.saha3d/android.app.NativeActivity t8 f}}: app died, no saved state
+12-15 15:13:50.651 V/WindowManagerShell(  912): Transition requested: android.os.BinderProxy@e0c45b1 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.mesut.saha3d/android.app.NativeActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.mesut.saha3d/android.app.NativeActivity} numActivities=0 lastActiveTime=44038 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@5bca96} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-15 15:13:50.673 I/ImeTracker(  551): com.mesut.saha3d:d75b5885: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+12-15 15:13:50.674 I/ImeTracker(  551): com.mesut.saha3d:d75b5885: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-15 15:13:50.690 I/WindowManager(  551): WIN DEATH: Window{a59732f u0 com.mesut.saha3d/android.app.NativeActivity}
+12-15 15:13:50.690 W/InputManager-JNI(  551): Input channel object 'a59732f com.mesut.saha3d/android.app.NativeActivity (client)' was disposed without first being removed with the input manager!
+12-15 15:13:50.704 W/WindowManager(  551): Failed to deliver inset control state change to w=Window{a59732f u0 com.mesut.saha3d/android.app.NativeActivity EXITING}
+12-15 15:13:50.729 V/ActivityManager(  551): Got obituary of 3766:com.mesut.saha3d
+12-15 15:13:50.746 D/CarrierSvcBindHelper( 1129): onHandleForceStop: [com.mesut.saha3d]
+12-15 15:13:50.859 V/SplashScreenExceptionList(  551): SplashScreen checking exception for package com.mesut.saha3d (target sdk:35) -> false
+12-15 15:13:50.860 I/ActivityTaskManager(  551): Add Task{610156d #8 type=standard A=10192:com.mesut.saha3d} to hidden list because adding Task{8a03784 #9 type=standard A=10192:com.mesut.saha3d}
+12-15 15:13:50.861 I/ActivityTaskManager(  551): START u0 {flg=0x10000000 cmp=com.mesut.saha3d/android.app.NativeActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-15 15:13:50.897 I/ActivityManager(  551): Start proc 6820:com.mesut.saha3d/u0a192 for next-top-activity {com.mesut.saha3d/android.app.NativeActivity}
+12-15 15:13:50.943 I/om.mesut.saha3d( 6820): Using CollectorTypeCC GC.
+12-15 15:13:50.943 W/om.mesut.saha3d( 6820): Unexpected CPU variant for x86: x86_64.
+12-15 15:13:50.943 W/om.mesut.saha3d( 6820): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-15 15:13:50.945 E/om.mesut.saha3d( 6820): Not starting debugger since process cannot load the jdwp agent.
+12-15 15:13:50.953 D/CoreBackPreview(  551): Window{622448f u0 Splash Screen com.mesut.saha3d}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@5a63b25, mPriority=0, mIsAnimationCallback=false}
+12-15 15:13:50.985 D/nativeloader( 6820): Configuring clns-6 for other apk . target_sdk_version=35, uses_libraries=, library_path=/data/app/~~aYkRUDsiQcov9I2crY_J7Q==/com.mesut.saha3d-AvMtpL55I60aHOE1nVz1yQ==/lib/x86_64:/data/app/~~aYkRUDsiQcov9I2crY_J7Q==/com.mesut.saha3d-AvMtpL55I60aHOE1nVz1yQ==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.mesut.saha3d
+12-15 15:13:51.024 V/GraphicsEnvironment( 6820): ANGLE GameManagerService for com.mesut.saha3d: false
+12-15 15:13:51.024 V/GraphicsEnvironment( 6820): com.mesut.saha3d is not listed in per-application setting
+12-15 15:13:51.051 W/OpenGLRenderer( 1938): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-15 15:13:51.252 I/ContentCaptureHelper( 1938): Setting logging level to DEBUG
+12-15 15:13:51.439 D/libEGL  ( 6820): loaded /vendor/lib64/egl/libEGL_emulation.so
+12-15 15:13:51.440 D/libEGL  ( 6820): loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-15 15:13:51.441 D/libEGL  ( 6820): loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-15 15:13:51.443 W/WindowManager(  551): Failed to deliver inset control state change to w=Window{a59732f u0 com.mesut.saha3d/android.app.NativeActivity EXITING}
+12-15 15:13:51.444 V/WindowManager(  551): Sent Transition #10 createdAt=12-15 15:13:50.651 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.mesut.saha3d/android.app.NativeActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.mesut.saha3d/android.app.NativeActivity} numActivities=0 lastActiveTime=44038 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{8a81575 Task{610156d #8 type=standard A=10192:com.mesut.saha3d}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-15 15:13:51.444 V/WindowManager(  551):     info={id=10 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{be9ec13 Task{8a03784 #9 type=standard A=10192:com.mesut.saha3d}}} m=OPEN f=MOVE_TO_TOP leash=Surface(name=Task=9)/@0x40fbd76 sb=Rect(0, 0 - 2400, 1080) eb=Rect(0, 0 - 2400, 1080) d=0},{WCT{RemoteToken{8a81575 Task{610156d #8 type=standard A=10192:com.mesut.saha3d}}} m=CLOSE f=NONE leash=Surface(name=Task=8)/@0x5592afe sb=Rect(0, 0 - 2400, 1080) eb=Rect(0, 0 - 2400, 1080) d=0}]}
+12-15 15:13:51.456 W/WindowManager(  551): Failed to deliver inset control state change to w=Window{a59732f u0 com.mesut.saha3d/android.app.NativeActivity EXITING}
+12-15 15:13:51.547 W/WindowManager(  551): Exception thrown during dispatchAppVisibility Window{a59732f u0 com.mesut.saha3d/android.app.NativeActivity EXITING}
+12-15 15:13:51.623 I/ContentCaptureHelper( 1938): Setting logging level to DEBUG
+12-15 15:13:51.638 D/CoreBackPreview(  551): Window{1170155 u0 com.mesut.saha3d/android.app.NativeActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@727f8a4, mPriority=0, mIsAnimationCallback=false}
+12-15 15:13:51.681 W/ziparchive(  551): Unable to open '/data/app/~~aYkRUDsiQcov9I2crY_J7Q==/com.mesut.saha3d-AvMtpL55I60aHOE1nVz1yQ==/base.dm': No such file or directory
+12-15 15:13:51.685 I/ActivityTaskManager(  551): Displayed com.mesut.saha3d/android.app.NativeActivity for user 0: +836ms
+12-15 15:13:51.751 I/ImeTracker(  551): com.mesut.saha3d:c0b634a6: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-15 15:13:51.751 I/ImeTracker(  551): com.mesut.saha3d:c0b634a6: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-15 15:13:51.763 I/Saha    ( 6820): pencere 2400x1080 -> yüzey 1200x540
+12-15 15:13:51.784 I/GoogleInputMethodService( 1683): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.mesut.saha3d fieldId=0 fieldName=null extras=null}, false)
+12-15 15:13:51.836 W/InputManager-JNI(  551): Input channel object '622448f Splash Screen com.mesut.saha3d (client)' was disposed without first being removed with the input manager!
+12-15 15:13:51.892 I/Saha    ( 6820): GL: Android Emulator OpenGL ES Translator (Google SwiftShader) / OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)
+12-15 15:13:51.896 W/OpenGLRenderer(  551): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-15 15:13:52.545 W/libc    ( 6179): Access denied finding property "ro.hardware.chipname"
+12-15 15:13:53.027 I/Saha    ( 6820): Stadyum: seyirci 32940, ışık 116
+12-15 15:13:53.270 D/EGL_emulation( 1938): app_time_stats: avg=325.33ms min=8.06ms max=880.87ms count=5
+12-15 15:13:53.271 W/libc    ( 2967): Access denied finding property "persist.adb.tls_server.enable"
+12-15 15:13:53.271 W/libc    ( 2967): Access denied finding property "service.adb.tls.port"
+12-15 15:13:53.316 I/Saha    ( 6820): animasyon: 14 klip
+12-15 15:13:53.698 I/SemanticLocation( 6100): 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-15 15:13:53.698 I/SemanticLocation( 6100): 	at libcore.io.Linux.open(Native Method)
+12-15 15:13:53.698 I/SemanticLocation( 6100): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-15 15:13:53.698 I/SemanticLocation( 6100): 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-15 15:13:53.698 I/SemanticLocation( 6100): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-15 15:13:53.698 I/SemanticLocation( 6100): 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-15 15:13:53.792 I/SemanticLocation( 6100): 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-15 15:13:53.792 I/SemanticLocation( 6100): 	at libcore.io.Linux.open(Native Method)
+12-15 15:13:53.792 I/SemanticLocation( 6100): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-15 15:13:53.792 I/SemanticLocation( 6100): 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-15 15:13:53.792 I/SemanticLocation( 6100): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-15 15:13:53.792 I/SemanticLocation( 6100): 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-15 15:13:53.904 I/Saha    ( 6820): sahne hattı: hazır, MSRTT yok, güvenli kip
+12-15 15:13:53.908 D/om.mesut.saha3d( 6820): PlayerBase::PlayerBase()
+12-15 15:13:53.961 I/Saha    ( 6820): pencere 2400x1080 -> yüzey 1200x540
+12-15 15:13:55.112 D/EGL_emulation(  912): app_time_stats: avg=42415.38ms min=42415.38ms max=42415.38ms count=1
+12-15 15:13:58.892 D/EGL_emulation( 6820): app_time_stats: avg=693.98ms min=652.21ms max=769.75ms count=3
+12-15 15:14:00.326 D/EGL_emulation(  912): app_time_stats: avg=5213.92ms min=5213.92ms max=5213.92ms count=1
+12-15 15:14:00.330 I/Saha    ( 6820): fps 1.1 (1200x540)
+12-15 15:14:00.331 D/EGL_emulation( 6820): app_time_stats: avg=719.44ms min=705.26ms max=733.62ms count=2
+12-15 15:14:01.531 D/EGL_emulation( 6820): app_time_stats: avg=599.78ms min=578.27ms max=621.28ms count=2
+12-15 15:14:02.568 D/EGL_emulation( 6820): app_time_stats: avg=518.77ms min=482.97ms max=554.57ms count=2
+12-15 15:14:03.884 D/EGL_emulation( 6820): app_time_stats: avg=438.41ms min=372.43ms max=485.47ms count=3
+12-15 15:14:04.931 D/EGL_emulation( 6820): app_time_stats: avg=348.87ms min=331.32ms max=365.63ms count=3
+12-15 15:14:05.252 I/Saha    ( 6820): fps 2.1 (1200x540)
+12-15 15:14:06.042 D/EGL_emulation( 6820): app_time_stats: avg=370.20ms min=323.55ms max=450.04ms count=3
+12-15 15:14:07.052 D/EGL_emulation( 6820): app_time_stats: avg=336.78ms min=323.30ms max=349.14ms count=3
+12-15 15:14:08.262 D/EGL_emulation( 6820): app_time_stats: avg=403.11ms min=345.99ms max=438.69ms count=3
+12-15 15:14:09.333 D/EGL_emulation( 6820): app_time_stats: avg=357.11ms min=350.18ms max=362.08ms count=3
+12-15 15:14:10.520 I/Saha    ( 6820): fps 2.7 (1200x540)
+12-15 15:14:10.523 D/EGL_emulation( 6820): app_time_stats: avg=396.51ms min=359.89ms max=421.00ms count=3
+12-15 15:14:11.581 D/EGL_emulation( 6820): app_time_stats: avg=352.64ms min=323.07ms max=385.39ms count=3
+12-15 15:14:12.758 D/EGL_emulation( 6820): app_time_stats: avg=392.20ms min=322.11ms max=438.93ms count=3
+12-15 15:14:13.771 D/EGL_emulation( 6820): app_time_stats: avg=337.67ms min=330.24ms max=345.85ms count=3
+12-15 15:14:14.773 D/EGL_emulation( 6820): app_time_stats: avg=334.01ms min=328.26ms max=344.99ms count=3
+12-15 15:14:15.795 I/Saha    ( 6820): fps 2.8 (1200x540)
+12-15 15:14:15.798 D/EGL_emulation( 6820): app_time_stats: avg=341.62ms min=313.58ms max=374.41ms count=3
+12-15 15:14:16.898 D/EGL_emulation( 6820): app_time_stats: avg=366.41ms min=341.81ms max=403.81ms count=3
+12-15 15:14:17.901 D/EGL_emulation( 6820): app_time_stats: avg=28.68ms min=8.07ms max=337.14ms count=32
+12-15 15:14:18.444 I/Saha    ( 6820): bülten 2026-12-15: 122 maç (ham 146, sayfa 1)
+12-15 15:14:18.909 D/EGL_emulation( 6820): app_time_stats: avg=24.09ms min=8.65ms max=52.28ms count=39
+12-15 15:14:19.913 D/EGL_emulation( 6820): app_time_stats: avg=23.72ms min=8.10ms max=40.14ms count=39
+12-15 15:14:19.947 D/EGL_emulation(  912): app_time_stats: avg=19621.30ms min=19621.30ms max=19621.30ms count=1
+12-15 15:14:20.458 I/Saha    ( 6820): fps 26.7 (1200x540)
+12-15 15:14:21.075 D/EGL_emulation( 6820): app_time_stats: avg=40.95ms min=13.60ms max=479.97ms count=27
+12-15 15:14:22.092 D/EGL_emulation( 6820): app_time_stats: avg=25.40ms min=9.23ms max=50.84ms count=37
+12-15 15:14:23.114 D/EGL_emulation( 6820): app_time_stats: avg=25.59ms min=10.25ms max=56.58ms count=38
+12-15 15:14:24.134 D/EGL_emulation( 6820): app_time_stats: avg=25.35ms min=9.47ms max=43.07ms count=37
+12-15 15:14:25.141 D/EGL_emulation( 6820): app_time_stats: avg=25.40ms min=8.04ms max=45.89ms count=37
+12-15 15:14:25.480 I/Saha    ( 6820): fps 33.1 (1200x540)
+12-15 15:14:26.166 D/EGL_emulation( 6820): app_time_stats: avg=27.91ms min=9.15ms max=42.23ms count=35
+12-15 15:14:27.181 D/EGL_emulation( 6820): app_time_stats: avg=28.60ms min=11.97ms max=49.57ms count=34
+12-15 15:14:28.216 D/EGL_emulation( 6820): app_time_stats: avg=28.96ms min=11.88ms max=41.34ms count=34
+12-15 15:14:29.223 D/EGL_emulation( 6820): app_time_stats: avg=28.21ms min=9.75ms max=41.35ms count=34
+12-15 15:14:30.224 D/EGL_emulation( 6820): app_time_stats: avg=29.23ms min=10.50ms max=44.13ms count=32
+12-15 15:14:30.490 I/Saha    ( 6820): fps 33.2 (1200x540)
+12-15 15:14:31.252 D/EGL_emulation( 6820): app_time_stats: avg=28.75ms min=11.76ms max=45.59ms count=33
+12-15 15:14:32.266 D/EGL_emulation( 6820): app_time_stats: avg=28.29ms min=12.84ms max=43.50ms count=34
+12-15 15:14:33.274 D/EGL_emulation( 6820): app_time_stats: avg=28.49ms min=11.58ms max=45.40ms count=33
+12-15 15:14:34.284 D/EGL_emulation( 6820): app_time_stats: avg=29.26ms min=12.71ms max=47.50ms count=33
+12-15 15:14:35.320 D/EGL_emulation( 6820): app_time_stats: avg=28.86ms min=13.02ms max=49.13ms count=34
+12-15 15:14:35.507 I/Saha    ( 6820): fps 32.7 (1200x540)
+12-15 15:14:36.320 D/EGL_emulation( 6820): app_time_stats: avg=30.63ms min=11.50ms max=51.38ms count=31
+12-15 15:14:37.344 D/EGL_emulation( 6820): app_time_stats: avg=26.84ms min=11.90ms max=40.61ms count=36
+12-15 15:14:38.354 D/EGL_emulation( 6820): app_time_stats: avg=28.45ms min=12.21ms max=51.22ms count=34
+12-15 15:14:39.372 D/EGL_emulation( 6820): app_time_stats: avg=29.83ms min=11.73ms max=47.69ms count=32
+12-15 15:14:40.388 D/EGL_emulation( 6820): app_time_stats: avg=28.27ms min=12.41ms max=41.93ms count=34
+12-15 15:14:40.522 I/Saha    ( 6820): fps 33.1 (1200x540)
+12-15 15:14:41.403 D/EGL_emulation( 6820): app_time_stats: avg=27.57ms min=11.24ms max=46.01ms count=34
+12-15 15:14:42.408 D/EGL_emulation( 6820): app_time_stats: avg=32.35ms min=13.06ms max=49.80ms count=30
+12-15 15:14:43.444 D/EGL_emulation( 6820): app_time_stats: avg=34.64ms min=14.11ms max=50.11ms count=29
+12-15 15:14:44.456 D/EGL_emulation( 6820): app_time_stats: avg=35.62ms min=16.94ms max=54.32ms count=28
+12-15 15:14:45.458 D/EGL_emulation( 6820): app_time_stats: avg=35.77ms min=23.78ms max=47.13ms count=28
+12-15 15:14:45.565 I/Saha    ( 6820): fps 29.2 (1200x540)
+12-15 15:14:46.486 D/EGL_emulation( 6820): app_time_stats: avg=34.40ms min=17.67ms max=52.82ms count=29
+12-15 15:14:46.807 W/libc    ( 2967): Access denied finding property "persist.adb.tls_server.enable"
+12-15 15:14:46.808 W/libc    ( 2967): Access denied finding property "service.adb.tls.port"
+12-15 15:14:47.504 D/EGL_emulation( 6820): app_time_stats: avg=44.24ms min=32.12ms max=61.01ms count=23
+12-15 15:14:48.546 D/EGL_emulation( 6820): app_time_stats: avg=35.41ms min=19.11ms max=48.09ms count=29
+12-15 15:14:48.619 I/Saha    ( 6820): takım gücü Al-Hazm: lig Pro League (düzey 70), glicko 1439 -> 66.6
+12-15 15:14:49.049 I/Saha    ( 6820): takım gücü Al-Qadisiyah FC: lig Pro League (düzey 70), glicko 1732 -> 82.9
+12-15 15:14:50.298 D/EGL_emulation(  912): app_time_stats: avg=30350.47ms min=30350.47ms max=30350.47ms count=1
+12-15 15:14:50.412 D/EGL_emulation( 6820): app_time_stats: avg=115.41ms min=18.92ms max=1303.52ms count=16
+12-15 15:14:51.179 I/Saha    ( 6820): fps 18.3 (1200x540)
+12-15 15:14:51.522 D/EGL_emulation( 6820): app_time_stats: avg=370.03ms min=338.65ms max=410.64ms count=3
+12-15 15:14:52.589 D/EGL_emulation( 6820): app_time_stats: avg=354.67ms min=330.41ms max=397.01ms count=3
+12-15 15:14:53.609 D/EGL_emulation( 6820): app_time_stats: avg=339.85ms min=326.46ms max=348.89ms count=3
+12-15 15:14:54.501 W/libc    ( 2967): Access denied finding property "persist.adb.tls_server.enable"
+12-15 15:14:54.501 W/libc    ( 2967): Access denied finding property "service.adb.tls.port"
+12-15 15:14:54.828 D/EGL_emulation( 6820): app_time_stats: avg=406.32ms min=370.30ms max=440.78ms count=3
+12-15 15:14:56.037 D/EGL_emulation( 6820): app_time_stats: avg=403.10ms min=318.47ms max=470.14ms count=3
+12-15 15:14:56.424 I/Saha    ( 6820): fps 2.7 (1200x540)
+12-15 15:14:57.251 D/EGL_emulation( 6820): app_time_stats: avg=404.39ms min=396.93ms max=414.91ms count=3
+12-15 15:14:58.372 D/EGL_emulation( 6820): app_time_stats: avg=373.82ms min=324.94ms max=403.97ms count=3
+12-15 15:14:59.466 D/EGL_emulation( 6820): app_time_stats: avg=364.71ms min=343.26ms max=376.61ms count=3
+12-15 15:15:00.250 D/EGL_emulation(  912): app_time_stats: avg=9951.62ms min=9951.62ms max=9951.62ms count=1
+12-15 15:15:00.640 D/EGL_emulation( 6820): app_time_stats: avg=390.63ms min=378.24ms max=412.95ms count=3
+12-15 15:15:01.768 I/Saha    ( 6820): fps 2.6 (1200x540)
+12-15 15:15:01.771 D/EGL_emulation( 6820): app_time_stats: avg=377.01ms min=344.95ms max=412.21ms count=3
+12-15 15:15:02.985 D/EGL_emulation( 6820): app_time_stats: avg=404.39ms min=358.03ms max=441.34ms count=3
+12-15 15:15:04.127 D/EGL_emulation( 6820): app_time_stats: avg=380.88ms min=349.89ms max=413.64ms count=3
+12-15 15:15:05.360 D/EGL_emulation( 6820): app_time_stats: avg=410.79ms min=382.46ms max=443.90ms count=3
+12-15 15:15:06.420 D/EGL_emulation( 6820): app_time_stats: avg=353.34ms min=311.03ms max=394.98ms count=3
+12-15 15:15:06.809 I/Saha    ( 6820): fps 2.6 (1200x540)
+12-15 15:15:07.615 D/EGL_emulation( 6820): app_time_stats: avg=398.48ms min=390.69ms max=412.30ms count=3
+12-15 15:15:08.762 D/EGL_emulation( 6820): app_time_stats: avg=382.24ms min=338.24ms max=418.31ms count=3
+12-15 15:15:09.898 D/EGL_emulation( 6820): app_time_stats: avg=378.55ms min=342.71ms max=435.70ms count=3
+12-15 15:15:10.967 D/EGL_emulation( 6820): app_time_stats: avg=356.23ms min=334.85ms max=378.58ms count=3
+12-15 15:15:12.073 I/Saha    ( 6820): fps 2.6 (1200x540)
+12-15 15:15:12.076 D/EGL_emulation( 6820): app_time_stats: avg=369.63ms min=337.88ms max=392.40ms count=3
+12-15 15:15:13.163 D/EGL_emulation( 6820): app_time_stats: avg=362.37ms min=344.73ms max=379.10ms count=3
+12-15 15:15:14.195 D/EGL_emulation( 6820): app_time_stats: avg=343.87ms min=325.82ms max=370.24ms count=3
+12-15 15:15:15.264 D/EGL_emulation( 6820): app_time_stats: avg=356.47ms min=346.20ms max=363.20ms count=3
+12-15 15:15:16.406 D/EGL_emulation( 6820): app_time_stats: avg=380.37ms min=338.71ms max=419.95ms count=3
+12-15 15:15:17.187 I/Saha    ( 6820): fps 2.8 (1200x540)
+12-15 15:15:17.534 D/EGL_emulation( 6820): app_time_stats: avg=376.11ms min=345.56ms max=411.09ms count=3
+12-15 15:15:18.706 D/EGL_emulation( 6820): app_time_stats: avg=390.53ms min=386.38ms max=395.20ms count=3
+12-15 15:15:19.758 D/EGL_emulation( 6820): app_time_stats: avg=350.35ms min=339.49ms max=357.92ms count=3
+12-15 15:15:20.864 D/EGL_emulation( 6820): app_time_stats: avg=368.73ms min=319.58ms max=399.06ms count=3
+12-15 15:15:21.962 D/EGL_emulation( 6820): app_time_stats: avg=365.84ms min=339.31ms max=414.93ms count=3
+12-15 15:15:22.298 I/Saha    ( 6820): fps 2.7 (1200x540)
+12-15 15:15:23.104 D/EGL_emulation( 6820): app_time_stats: avg=380.75ms min=337.72ms max=411.53ms count=3
+12-15 15:15:24.269 D/EGL_emulation( 6820): app_time_stats: avg=388.26ms min=336.08ms max=426.18ms count=3
+12-15 15:15:25.441 D/EGL_emulation( 6820): app_time_stats: avg=389.70ms min=369.68ms max=411.18ms count=3
+12-15 15:15:26.764 D/EGL_emulation( 6820): app_time_stats: avg=330.72ms min=314.79ms max=342.79ms count=4
+12-15 15:15:27.525 I/Saha    ( 6820): fps 2.7 (1200x540)
+12-15 15:15:27.931 D/EGL_emulation( 6820): app_time_stats: avg=389.20ms min=379.78ms max=404.93ms count=3
+12-15 15:15:29.003 D/EGL_emulation( 6820): app_time_stats: avg=356.81ms min=328.87ms max=378.36ms count=3

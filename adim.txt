@@ -1,0 +1,32 @@
+[emu] Android 14, ABI x86_64
+[emu] kurulum: Install command complete in 2032 ms
+[emu] görüntü 01_menu (1770713 bayt)
+[emu] süreç çalışıyor (menu)
+[emu] ekran 2400x1080
+[emu] dokun 250,282 -> 442,499
+[emu] görüntü 02_secim (1437720 bayt)
+[emu] süreç çalışıyor (secim)
+[emu] dokun 1135,538 -> 2008,952
+[emu] görüntü 03_mac_oncesi (1516492 bayt)
+[emu] süreç çalışıyor (mac_oncesi)
+[emu] dokun 678,400 -> 1200,708
+[emu] görüntü 04_mac (2503814 bayt)
+[emu] süreç çalışıyor (mac)
+[emu] dokun 1133,538 -> 2005,952
+[emu] dokun 1258,500 -> 2226,885
+[emu] görüntü 05_mac2 (2084696 bayt)
+[emu] süreç çalışıyor (mac2)
+[emu] görüntü 06_duraklat (1154968 bayt)
+[emu] süreç çalışıyor (duraklat)
+[emu] dokun 250,326 -> 442,577
+[emu] görüntü 07_bulten (468641 bayt)
+[emu] süreç çalışıyor (bulten)
+[emu] dokun 678,188 -> 1200,332
+[emu] görüntü 08_bulten_detay (404718 bayt)
+[emu] süreç çalışıyor (bulten_detay)
+[emu] dokun 978,416 -> 1730,736
+[emu] görüntü 09_bulten_mac (2777934 bayt)
+[emu] süreç çalışıyor (bulten_mac)
+[emu] dokun 678,400 -> 1200,708
+[emu] görüntü 10_bulten_izle (1737690 bayt)
+[emu] süreç çalışıyor (bulten_izle)
