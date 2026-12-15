@@ -340,7 +340,8 @@ void App::frame(double now) {
         float sc = q == 3 ? perfScale : 1.0f;
         int sh = std::max(std::min(H, 240), std::min(H, (int)(maxH * sc)));
         int sw = std::max(1, (int)((float)W * sh / std::max(1, H) + 0.5f));
-        bool ok = post.begin(sw, sh, 4);
+        // Düşük kalite: ara tampon yok, doğrudan ekrana (en sade ve her cihazda güvenli yol)
+        bool ok = q != 0 && post.begin(sw, sh, 4);
         RW = ok ? sw : W; RH = ok ? sh : H; postOn = ok;
         if (!ok) { glBindFramebuffer(GL_FRAMEBUFFER, (GLuint)target); glViewport(0, 0, W, H); }
         static const int lightsQ[3] = {1, 2, 4};

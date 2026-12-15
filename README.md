@@ -20,7 +20,14 @@ C++17, OpenGL ES 3.0, Android NativeActivity (Java kodu yok), AAudio ses, JNI ü
   plonjon, yakalama, çelme), duran top organizasyonu
 - Kontroller: ekran joystick'i ve tuşları, oyun kolu, klavye; oyuncu değiştirme
 - SStats verisi: lig ve takım listesi, son maç kadrosu ve dizilişi, Glicko güç puanı,
-  oyuncu boy ve yaşları, takım logoları (logodan forma rengi). İnternet yoksa yerleşik 8 takım.
+  oyuncu boy ve yaşları, takım logoları (sstats.net, parça parça indirilir ve önbelleğe alınır).
+  Açılışta gerçek takımlar seçili gelir (son seçim ya da Galatasaray–Fenerbahçe); bilinen kulüpler
+  gerçek forma renk ve desenleriyle çıkar. İnternet yoksa yerleşik 8 kurgusal takım.
+- Kamera açıları: Yayın, Tele, Yakın, Dinamik, Kale arkası, Kuş bakışı (maç içi düğme, duraklatma ve ayarlar).
+- Grafik: 3D sahne ayrı bir MSAA hedefine çizilir, parlama (bloom), keskinleştirme, vinyet ve renk
+  düzeltmesiyle ekrana aktarılır. Kalite: Otomatik (kare süresine göre çözünürlük, gölge ve seyirci
+  yoğunluğu ayarlanır), Düşük, Orta, Yüksek. Ekranda FPS göstergesi (ayarlardan kapatılabilir).
+- Oyun hızı: Normal, Hızlı (varsayılan), Çok hızlı. Görüntü yavaşlasa da oyun ağır çekime düşmez.
 - Maç öncesi stadyum girişi, skor tabelası ve saat, gol tekrarı (iki sinematik açı),
   maç sonu istatistikleri, ayarlar (zorluk, devre süresi, kamera, ses, titreşim)
 
@@ -29,9 +36,9 @@ diye görünürler. Proje bunlar bitmeden tamamlanmış sayılmaz.
 
 Bilinen sınırlar:
 
-- APK henüz telefonda denenmedi. Android katmanı derleyici denetiminden geçti ama gerçek cihaz
-  testi APK derlendikten sonra yapılacak.
-- SStats bağlantısı sahte (yerel) verilerle test edildi; canlı API ile ilk deneme telefonda olacak.
+- APK, GitHub'da Android 14 emülatöründe her gönderimde test edilir (menü, seçim, maç, duraklatma).
+  Emülatörün GL çeviricisi ara tamponda çöktüğü için orada sahne doğrudan ekrana çizilir;
+  gerçek cihazlarda ara tampon hattı (MSAA + parlama) kullanılır.
 - Yapay zekâ maçlarında ofsayt seyrek çıkıyor (maç başına ~0.1–0.2). Kural doğru işliyor;
   oyuncu çizgideki forvete pas atarsa ofsayt çalınır.
 
