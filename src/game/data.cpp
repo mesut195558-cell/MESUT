@@ -12,12 +12,17 @@ enum { K_LEAGUES, K_LEAGUE_GAMES, K_TEAM_GAMES, K_TEAM_GAME, K_TEAM_GLICKO, K_TE
 
 void DataManager::init(const std::string& k) { key = k; }
 
+static const int LOGO_CHUNK = 15000;
+
 void DataManager::send(int kind, int64_t k, int step, const std::string& path) {
     std::string url = path.rfind("http", 0) == 0 ? path : base + path;
     if (kind != K_LOGO) url += (url.find('?') == std::string::npos ? "?" : "&") + std::string("apikey=") + key;
     plat::Headers h;
     if (kind != K_LOGO) h.push_back({"Authorization", "ApiKey " + key});
     h.push_back({"Accept", kind == K_LOGO ? "image/*" : "application/json"});
+    // logo sunucusu bazı ağlarda ilk ~16 KB'den sonra takılıyor: logolar küçük parçalar hâlinde istenir
+    if (kind == K_LOGO) h.push_back({"Range", strf("bytes=%d-%d", step * LOGO_CHUNK, step * LOGO_CHUNK + LOGO_CHUNK - 1)});
+    if (kind == K_LOGO) h.push_back({"Connection", "close"});   // her parça yeni bağlantıyla
     Req r{plat::httpGet(url, h), kind, k, step, url, 0};
     reqs.push_back(r);
 }
@@ -51,6 +56,14 @@ static int leaguePriority(const std::string& country, const std::string& name) {
     for (auto& p : pr)
         if (country.find(p.c) != std::string::npos && name.find(p.n) != std::string::npos) return p.p;
     return 99;
+}
+
+// Gençlik, kadın, yedek, hazırlık vb. ligleri takım seçiminden çıkar
+static bool minorLeague(const std::string& n) {
+    static const char* bad[] = {"U17", "U18", "U19", "U20", "U21", "U22", "U23", "Women", "Youth", "Reserve", "Summer", "Premier League 2",
+                                "Friendl", "Junior", "Amateur", "Futsal", "Beach", "eSoccer", "Esports", "Virtual", "Play-off", "Playoff"};
+    for (const char* b : bad) if (n.find(b) != std::string::npos) return true;
+    return false;
 }
 
 void DataManager::loadLeagues(bool force) {
@@ -241,7 +254,7 @@ void DataManager::onResponse(Req& r, int status, const std::string& body) {
             for (auto& s : l["seasons"].arr) lr.year = std::max(lr.year, (int)s["year"].num(0));
             if (lr.year == 0) { time_t now = time(nullptr); lr.year = 1900 + localtime(&now)->tm_year; }
             lr.prio = leaguePriority(lr.country, lr.name);
-            if (lr.id) leagues.push_back(lr);
+            if (lr.id && !minorLeague(lr.name)) leagues.push_back(lr);
         }
         std::sort(leagues.begin(), leagues.end(), [](const LeagueRef& a, const LeagueRef& b) {
             return a.prio != b.prio ? a.prio < b.prio : (a.country != b.country ? a.country < b.country : a.name < b.name);
@@ -259,6 +272,7 @@ void DataManager::onResponse(Req& r, int status, const std::string& body) {
                 int64_t id = t["id"].i64();
                 if (!id || m.count(id)) continue;
                 TeamRef tr; tr.id = id; tr.name = t["name"].str(); tr.logoUrl = t["logoUrl"].str();
+                if (tr.logoUrl.empty()) tr.logoUrl = strf("https://sstats.net/assets/logos/%lld.png", (long long)id);
                 const Json& c = t["country"]; tr.country = c.type == Json::OBJ ? c["name"].str() : c.str();
                 m[id] = tr;
             }
@@ -326,8 +340,24 @@ void DataManager::onResponse(Req& r, int status, const std::string& body) {
         break;
     }
     case K_LOGO: {
-        if (!ok) { logoState[r.key] = 3; return; }
-        std::vector<uint8_t> png(body.begin(), body.end());
+        // 206: parça; 200: sunucu aralığı yok saydı (tam dosya); 416: dosya tam parça sınırında bitti
+        std::vector<uint8_t>& acc = logoParts[r.key];
+        bool full = status == 200;
+        if (status == 206 || status == 200) {
+            if (full) acc.assign(body.begin(), body.end());
+            else acc.insert(acc.end(), body.begin(), body.end());
+        } else if (!(status == 416 && !acc.empty())) {
+            if (r.tries < 2 && (status <= 0 || status >= 500)) {   // takılan parçayı bir kez daha dene
+                plat::Headers h{{"Accept", "image/*"}, {"Range", strf("bytes=%d-%d", r.step * LOGO_CHUNK, r.step * LOGO_CHUNK + LOGO_CHUNK - 1)}, {"Connection", "close"}};
+                Req q = r; q.tries++; q.httpId = plat::httpGet(r.url, h); reqs.push_back(q);
+                return;
+            }
+            logoParts.erase(r.key); logoState[r.key] = 3; return;
+        }
+        if (status == 206 && (int)body.size() >= LOGO_CHUNK && r.step < 40) { send(K_LOGO, r.key, r.step + 1, r.url); return; }
+        std::vector<uint8_t> png;
+        png.swap(acc);
+        logoParts.erase(r.key);
         plat::writeFile(plat::storageDir() + strf("/logo_%lld.img", (long long)r.key), png.data(), png.size());
         decodeLogo(r.key, png);
         break;
@@ -388,6 +418,8 @@ unsigned DataManager::logo(int64_t id, const std::string& url) {
             if (logoState[id] == 2) return logos[id];
         }
         std::string u = url.empty() ? logoUrls[id] : url;
+        // SStats logoları: takım kimliğiyle sabit adres
+        if (u.empty() && id > 0) u = strf("https://sstats.net/assets/logos/%lld.png", (long long)id);
         if (u.empty()) { logoState[id] = 3; return 0; }
         logoState[id] = 1;
         send(K_LOGO, id, 0, u);

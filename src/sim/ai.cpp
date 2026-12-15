@@ -287,8 +287,8 @@ void Match::aiCarrier(Player& p) {
             float d = length(tp - p.pos);
             if (d < 4 || d > 48) continue;
             bool longBall = d > 32;
-            float v0 = longBall ? 20.0f : groundPassSpeed(d, 6.5f);
-            float vAvg = (v0 + 6.0f) * 0.5f;
+            float v0 = longBall ? 20.0f : groundPassSpeed(d, through ? 8.0f : 10.0f);
+            float vAvg = (v0 + (through ? 8.0f : 10.0f)) * 0.5f;
             float danger = 0;
             float recvPress = 1e9f;
             for (int j = 0; j < NPL; j++) {

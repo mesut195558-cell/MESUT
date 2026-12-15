@@ -3,11 +3,16 @@
 #include "../gfx/actors.h"
 #include "../sim/match.h"
 
+enum { CAM_YAYIN, CAM_TELE, CAM_YAKIN, CAM_DINAMIK, CAM_KALE, CAM_KUS, CAM_COUNT };
+extern const char* CAM_NAMES[CAM_COUNT];
+
 struct CamCtl {
     vec3 eye{0, 18, 60}, target{0, 0, 0};
     vec3 follow;
     float fov = 28.0f;
-    int zoom = 1;   // 0 yakın, 1 orta, 2 geniş
+    int zoom = 1;   // eski yakınlık ayarı (kullanılmıyor)
+    int mode = 0;   // CAM_* kamera açısı
+    vec2 fwd{0, -1};   // yer düzleminde ekranın "yukarı" yönü (giriş eşlemesi için)
     bool initd = false;
     void broadcast(const Match& m, float dt);
     void apply(Camera& c, float aspect) const;

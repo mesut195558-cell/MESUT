@@ -77,3 +77,11 @@ struct RenderTarget {
 void checkGL(const char* where);
 uint32_t rgba(float r, float g, float b, float a = 0.0f);
 }  // namespace gfx
+
+// Basit GPU profil işaretleri (yalnız test aracında açılır: glFinish ile geçiş sürelerini ölçer)
+namespace gfx {
+extern bool profOn;
+void profBegin();
+void profMark(const char* name);
+void profReport(int frames);
+}

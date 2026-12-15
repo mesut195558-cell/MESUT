@@ -219,3 +219,30 @@ uint32_t rgba(float r, float g, float b, float a) {
     return (c(r) << 24) | (c(g) << 16) | (c(b) << 8) | c(a);
 }
 }  // namespace gfx
+
+#include <chrono>
+#include <map>
+#include <string>
+namespace gfx {
+bool profOn = false;
+static std::map<std::string, double> profAcc;
+static std::vector<std::string> profOrder;
+static double profLast = 0;
+static double profNow() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
+void profBegin() { if (!profOn) return; glFinish(); profLast = profNow(); }
+void profMark(const char* name) {
+    if (!profOn) return;
+    glFinish();
+    double t = profNow();
+    if (!profAcc.count(name)) profOrder.push_back(name);
+    profAcc[name] += t - profLast;
+    profLast = t;
+}
+void profReport(int frames) {
+    double tot = 0;
+    for (auto& n : profOrder) tot += profAcc[n];
+    for (auto& n : profOrder) logMsg("  %-14s %7.2f ms  %%%4.1f", n.c_str(), profAcc[n] * 1000.0 / frames, 100.0 * profAcc[n] / tot);
+    logMsg("  %-14s %7.2f ms", "TOPLAM", tot * 1000.0 / frames);
+    profAcc.clear(); profOrder.clear();
+}
+}

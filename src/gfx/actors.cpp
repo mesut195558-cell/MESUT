@@ -91,7 +91,10 @@ void ActorRenderer::drawShadows(Renderer& r, const std::vector<ActorDraw>& actor
     glPolygonOffset(-1, -2);
     glDisable(GL_CULL_FACE);
     const float dark[4] = {0.30f, 0.27f, 0.22f, 0.22f};
-    for (int li = 0; li < 4; li++) {
+    static const int order[4] = {0, 2, 1, 3};   // 2 ışıkta çapraz çift
+    int nl = std::max(1, std::min(4, shadowLights));
+    for (int oi = 0; oi < nl; oi++) {
+        int li = order[oi];
         vec3 sdir = -r.light.dir[li];
         glStencilMask(1u << li);
         glStencilFunc(GL_EQUAL, 0, 1u << li);
@@ -99,7 +102,7 @@ void ActorRenderer::drawShadows(Renderer& r, const std::vector<ActorDraw>& actor
         sSkinShadow.use();
         sSkinShadow.set("uVP", r.cam().vp);
         sSkinShadow.set("uSDir", sdir);
-        sSkinShadow.set("uDark", dark[li]);
+        sSkinShadow.set("uDark", nl < 4 ? dark[li] * 0.82f : dark[li]);
         for (auto& a : actors) {
             if (!a.visible) continue;
             glUniform4fv(sSkinShadow.u("uBones"), NBONES * 3, a.bones);

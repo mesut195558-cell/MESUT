@@ -260,7 +260,8 @@ void Match::doKick(Player& p) {
     switch (k.type) {
     case K_PASS:
     case K_THROUGH: {
-        float vEnd = (k.type == K_THROUGH ? 4.0f : 6.5f) + k.power * 4.0f;
+        // pas sert ve hızlı gitsin: varışta 9-12 m/s (ara pas 6.5-10 m/s)
+        float vEnd = k.type == K_THROUGH ? 6.5f + k.power * 3.5f : 9.0f + k.power * 3.0f;
         float v0 = groundPassSpeed(dist, vEnd);
         float sig = (0.012f + 0.06f * (1 - a.pass) + 0.03f * press + 0.04f * saturate(faceErr - 0.8f) + 0.02f * fatigue) * diffK;
         float e = rng.normal() * sig;
@@ -277,7 +278,7 @@ void Match::doKick(Player& p) {
         float ang = k.type == K_CROSS ? 0.36f : (k.type == K_CLEAR ? 0.55f : (k.type == K_GKKICK ? 0.62f : (k.type == K_THROW ? 0.42f : (k.type == K_GKTHROW ? 0.12f : 0.48f))));
         float v0 = lobSpeed(dist, ang);
         if (k.type == K_THROW) v0 = std::min(v0, 16.0f);
-        if (k.type == K_GKTHROW) v0 = std::min(groundPassSpeed(dist, 6.0f) * 1.05f, 22.0f);
+        if (k.type == K_GKTHROW) v0 = std::min(groundPassSpeed(dist, 9.0f) * 1.05f, 22.0f);
         float sig = (0.02f + 0.07f * (1 - a.pass) + 0.03f * press + 0.02f * fatigue) * diffK;
         if (k.type == K_CLEAR) sig += 0.08f;
         float e = rng.normal() * sig;
@@ -504,12 +505,13 @@ void Match::movePlayer(Player& p, float dt) {
     if (!locked) {
         vec2 dv = want - p.vel;
         float sp = length(p.vel);
-        float acc = 3.4f + 3.2f * p.info->a.accel;
-        if (dot(dv, p.vel) < 0 || length(want) < sp) acc = 9.0f;
+        // çevik ivmelenme ve sert frenleme (oyun hissi için gerçeğe göre biraz canlı)
+        float acc = 5.2f + 4.0f * p.info->a.accel;
+        if (dot(dv, p.vel) < 0 || length(want) < sp) acc = 12.0f;
         // yüksek hızda keskin dönüş yavaşlatır
         if (sp > 3.5f && length(want) > 0.5f) {
             float ang = std::fabs(wrapAngle(angleOf(want) - angleOf(p.vel)));
-            if (ang > 0.6f) { want = want * std::max(0.35f, 1.0f - (ang - 0.6f) * 0.5f * (1.4f - p.info->a.agility)); dv = want - p.vel; acc = 10.0f; }
+            if (ang > 0.6f) { want = want * std::max(0.4f, 1.0f - (ang - 0.6f) * 0.45f * (1.4f - p.info->a.agility)); dv = want - p.vel; acc = 12.0f; }
         }
         p.vel += clampLen(dv, acc * dt);
     } else if (p.state == S_SLIDE) {
@@ -523,7 +525,7 @@ void Match::movePlayer(Player& p, float dt) {
     float wantFace = p.facing;
     if (p.hasFaceTarget) wantFace = angleOf(p.faceTarget - p.pos);
     else if (sp > 0.6f) wantFace = angleOf(p.vel);
-    float turnRate = (p.state == S_KICK ? 7.0f : lerpf(11.0f, 4.0f, saturate(sp / 9.0f))) * (0.8f + 0.4f * p.info->a.agility);
+    float turnRate = (p.state == S_KICK ? 8.0f : lerpf(14.0f, 5.5f, saturate(sp / 9.0f))) * (0.8f + 0.4f * p.info->a.agility);
     if (!locked) p.facing += clampf(wrapAngle(wantFace - p.facing), -turnRate * dt, turnRate * dt);
     p.facing = wrapAngle(p.facing);
     // yorulma

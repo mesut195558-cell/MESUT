@@ -41,6 +41,7 @@ private:
     std::map<int64_t, std::pair<vec3, vec3>> logoCols;
     std::map<int64_t, int> logoState;   // 0 yok, 1 iniyor, 2 hazır, 3 hata
     std::map<int64_t, std::string> logoUrls;
+    std::map<int64_t, std::vector<uint8_t>> logoParts;   // parça parça inen logolar
     // takım yükleme ara durumu
     struct TeamJob { TeamRef ref; std::vector<int64_t> games; std::string gameJson; double glicko = 0; std::string playersJson; };
     std::map<int64_t, TeamJob> jobs;

@@ -4,6 +4,7 @@
 #include "scene.h"
 #include "audio.h"
 #include "data.h"
+#include "../gfx/post.h"
 #include <memory>
 
 enum Key {
@@ -14,7 +15,12 @@ enum Key {
 enum Screen { SC_MENU, SC_SELECT, SC_PREMATCH, SC_MATCH, SC_HALFTIME, SC_FULLTIME, SC_SETTINGS };
 
 struct Settings {
-    int camZoom = 1;
+    int camZoom = 1;        // eski
+    int camMode = 0;        // CAM_* kamera açısı
+    int quality = 3;        // 0 düşük, 1 orta, 2 yüksek, 3 otomatik
+    int gameSpeed = 1;      // 0 normal, 1 hızlı, 2 çok hızlı
+    bool showFps = true;
+    long long lastHome = 0, lastAway = 0, lastLeague = 0;   // son seçilen gerçek takımlar
     int difficulty = 1;     // 0..3
     int halfMin = 3;        // devre süresi (dk)
     bool sound = true, vibrate = true, hints = true;
@@ -41,6 +47,8 @@ public:
     void debugGoal(int team);
     Match* debugMatch() { return match.get(); }
     Screen debugScreen() const { return screen; }
+    void debugCam(int m) { set.camMode = m; cam.mode = m; }
+    int debugCamMode() const { return set.camMode; }
 private:
     Renderer r;
     ActorRenderer ar;
@@ -56,6 +64,13 @@ private:
     float screenT = 0, time = 0;
     double lastNow = 0, simAcc = 0;
     int W = 1280, H = 720;
+    int RW = 1280, RH = 720;          // 3D sahnenin çizildiği çözünürlük
+    ScenePipeline post; PostParams postP; bool postOn = false;
+    float perfEma = 1.0f / 60, perfScale = 1.0f, perfT = 0, perfGood = 0, fpsVal = 60;
+    void updatePerf(double realDt);
+    bool autoPicked = false;
+    void autoPickDefaults();
+    float speedMul() const { return set.gameSpeed == 0 ? 1.0f : (set.gameSpeed == 1 ? 1.2f : 1.4f); }
     int insetL = 0, insetR = 0;
     bool paused = false;
     // takımlar

@@ -43,6 +43,9 @@ private:
     gfx::Mesh skyTri, quad, crowdMesh, glowMesh;
     GLuint crowdInst = 0, glowInst = 0;
     int crowdCount = 0, glowCount = 0;
+public:
+    float crowdFrac = 1.0f;   // kaliteye göre çizilen seyirci oranı
+private:
     vec3 homeA{0.8f, 0.1f, 0.1f}, homeB{1, 1, 1}, awayA{0.1f, 0.2f, 0.7f}, awayB{1, 1, 1};
     const Camera* cam_ = nullptr;
     std::vector<uint8_t> font;

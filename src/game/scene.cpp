@@ -1,22 +1,59 @@
 #include "scene.h"
 
+const char* CAM_NAMES[CAM_COUNT] = {"YAYIN", "TELE", "YAKIN", "DİNAMİK", "KALE ARKASI", "KUŞ BAKIŞI"};
+
 void CamCtl::broadcast(const Match& m, float dt) {
     vec2 bp = xz(m.ball.pos);
     vec2 bv(m.ball.vel.x, m.ball.vel.z);
     vec2 f = bp + clampLen(bv, 12.0f) * 0.35f;
-    if (m.controlled >= 0 && m.userTeam >= 0) f = lerp(f, m.pl[m.controlled].pos, 0.25f);
+    bool user = m.controlled >= 0 && m.userTeam >= 0;
+    if (user) f = lerp(f, m.pl[m.controlled].pos, mode == CAM_DINAMIK ? 0.45f : 0.25f);
     if (m.phase == PH_SETPIECE && m.restart == RS_PENALTY) f = m.restartPos + vec2(m.dir[m.restartTeam] * 6.0f, 0);
     f.x = clampf(f.x, -46, 46);
     f.y = clampf(f.y, -26, 26);
     vec3 fw(f.x, 0, f.y);
-    if (!initd) { follow = fw; initd = true; }
-    float rate = 3.2f;
+    float rate = mode == CAM_KUS ? 2.6f : 3.2f;
+    if (!initd) follow = fw;
     follow.x = damp(follow.x, fw.x, rate, dt);
     follow.z = damp(follow.z, fw.z, rate * 0.7f, dt);
-    static const float H[3] = {11.5f, 15.5f, 22.0f}, D[3] = {24.0f, 31.0f, 44.0f}, FOV[3] = {34.0f, 31.0f, 28.0f};
-    eye = vec3(follow.x * 0.9f, H[zoom], follow.z * 0.55f + D[zoom] + 6.0f);
-    target = vec3(follow.x, 0.6f, follow.z - 1.0f);
-    fov = FOV[zoom];
+    float ad = (float)m.dir[m.userTeam >= 0 ? m.userTeam : 0];   // kullanıcı takımının hücum yönü (x işareti)
+    vec3 e, t; float fv;
+    switch (mode) {
+    default:
+    case CAM_YAYIN: case CAM_TELE: case CAM_YAKIN: {
+        int k = mode == CAM_TELE ? 1 : (mode == CAM_YAKIN ? 2 : 0);
+        static const float Hh[3] = {15.5f, 24.0f, 10.5f}, Dd[3] = {31.0f, 52.0f, 21.0f}, Fv[3] = {31.0f, 24.0f, 36.0f};
+        e = vec3(follow.x * 0.9f, Hh[k], follow.z * 0.55f + Dd[k] + 6.0f);
+        t = vec3(follow.x, 0.6f, follow.z - 1.0f);
+        fv = Fv[k];
+        break;
+    }
+    case CAM_DINAMIK: {   // hücum yönüne ~35° dönük, alçak ve yakın 3/4 açı
+        e = vec3(follow.x - ad * 12.5f, 9.0f, std::min(follow.z * 0.6f + 18.5f, 40.0f));
+        t = vec3(follow.x + ad * 4.0f, 0.5f, follow.z);
+        fv = 40.0f;
+        break;
+    }
+    case CAM_KALE: {      // hücum yönünün arkasından, sahanın boyuna
+        e = vec3(clampf(follow.x - ad * 21.0f, -58.0f, 58.0f), 10.5f, follow.z * 0.85f);
+        t = vec3(follow.x + ad * 14.0f, 0.5f, follow.z * 0.95f);
+        fv = 48.0f;
+        break;
+    }
+    case CAM_KUS: {       // tepeden taktik görünüm
+        e = vec3(follow.x, 52.0f, follow.z + 10.0f);
+        t = vec3(follow.x, 0.0f, follow.z - 1.0f);
+        fv = 44.0f;
+        break;
+    }
+    }
+    if (!initd) { eye = e; target = t; fov = fv; initd = true; }
+    float k = 1.0f - std::exp(-6.0f * dt);
+    eye = eye + (e - eye) * k;
+    target = target + (t - target) * k;
+    fov += (fv - fov) * k;
+    vec2 g(target.x - eye.x, target.z - eye.z);
+    if (length(g) > 0.01f) fwd = normalize(g);
 }
 
 void CamCtl::apply(Camera& c, float aspect) const {
@@ -67,13 +104,17 @@ static void markersAndBall(Renderer* r, ActorRenderer* ar, const Match& m, float
 void MatchView::draw(const Match& m, const Camera& cam, float time, int w, int h, bool markers) {
     fillActors(m, cam);
     r->begin(w, h, cam, time);
+    gfx::profBegin();
     r->drawWorld(m.excitement * 0.85f + 0.08f, m.ripple, m.rippleT);
     BallDraw b; b.pos = m.ball.pos; b.rot = m.ball.rot;
     ar->drawShadows(*r, actors, &b);
+    gfx::profMark("gölge");
     markersAndBall(r, ar, m, time, markers);
     ar->drawActors(*r, actors);
+    gfx::profMark("oyuncular");
     ar->drawBall(*r, b);
     r->drawGlows();
+    gfx::profMark("top+ışık");
 }
 
 void MatchView::drawReplay(const Match& m, const ReplayFrame& f, const Camera& cam, float time, int w, int h) {

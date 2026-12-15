@@ -23,6 +23,7 @@
 #include <map>
 #include <mutex>
 #include <thread>
+#include <vector>
 #include "platform.h"
 #include "../game/app.h"
 
@@ -68,7 +69,7 @@ std::condition_variable hCv;
 std::deque<HttpJob> hQueue;
 std::map<int, HttpRes> hDone;
 std::atomic<int> hNext{1};
-std::thread hThread;
+std::vector<std::thread> hThreads;   // birkaç paralel istek: yavaş bir logo veri isteklerini bekletmesin
 bool hRunning = false;
 
 HttpRes doRequest(JNIEnv* env, const HttpJob& j) {
@@ -324,9 +325,10 @@ bool initDisplay() {
         const EGLint plain[] = {EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT, EGL_SURFACE_TYPE, EGL_WINDOW_BIT, EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8,
                                 EGL_BLUE_SIZE, 8, EGL_DEPTH_SIZE, 24, EGL_STENCIL_SIZE, 8, EGL_NONE};
         EGLint n = 0;
-        if (!eglChooseConfig(eDpy, msaa, &eCfg, 1, &n) || n == 0) {
-            eglChooseConfig(eDpy, plain, &eCfg, 1, &n);
-            LOGI("MSAA yok, düz yapılandırma");
+        // 3D sahne kendi MSAA hedefine çizilir; ekran tamponu tek örnekli olabilir (bant genişliği tasarrufu)
+        if (!eglChooseConfig(eDpy, plain, &eCfg, 1, &n) || n == 0) {
+            eglChooseConfig(eDpy, msaa, &eCfg, 1, &n);
+            LOGI("düz yapılandırma yok, MSAA'lı denendi");
         }
         if (n == 0) { LOGI("EGL yapılandırması bulunamadı"); return false; }
     }
@@ -521,7 +523,7 @@ void android_main(android_app* app) {
     gOrigFocus = app->activity->callbacks->onWindowFocusChanged;
     app->activity->callbacks->onWindowFocusChanged = onFocus;
     hRunning = true;
-    hThread = std::thread(httpWorker);
+    for (int i = 0; i < 4; i++) hThreads.emplace_back(httpWorker);
     while (true) {
         int events = 0;
         android_poll_source* source = nullptr;
@@ -535,7 +537,8 @@ void android_main(android_app* app) {
                     hRunning = false;
                 }
                 hCv.notify_all();
-                if (hThread.joinable()) hThread.join();
+                for (auto& t : hThreads) if (t.joinable()) t.join();
+                hThreads.clear();
                 closeAudio();
                 termSurface();
                 if (eCtx != EGL_NO_CONTEXT) { eglDestroyContext(eDpy, eCtx); eCtx = EGL_NO_CONTEXT; }

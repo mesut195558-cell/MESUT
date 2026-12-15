@@ -207,6 +207,31 @@ static void matchShots(Offscreen* (*makeOff)(int, int), const std::string& outDi
     }
 }
 
+
+// Geçiş başına çizim süresi (llvmpipe): göreli maliyetleri bulmak için
+static void perfTest(Offscreen* (*makeOff)(int, int), int W, int H, int frames) {
+    Offscreen* off = makeOff(W, H);
+    std::vector<uint8_t> ttf, ttf2; plat::readAsset("font_display.ttf", ttf); plat::readAsset("font_ui.ttf", ttf2);
+    Renderer r; if (!r.init(7, ttf)) return;
+    ActorRenderer ar; if (!ar.init(ttf2)) return;
+    AnimLib lib; if (!lib.load(ar.asset.skel)) return;
+    auto teams = builtinTeams();
+    TeamInfo h = teams[0], a = teams[2];
+    applyKits(h, false, nullptr); applyKits(a, true, &h);
+    Match* m = new Match(); m->anim = &lib; m->skel = &ar.asset.skel;
+    m->init(&h, &a, -1, 240, 77);
+    MatchView mv; mv.init(&r, &ar); mv.setTeams(h, a);
+    CamCtl cc; cc.zoom = 1;
+    for (int step = 0; step < 60 * 8; step++) { m->step(nullptr); cc.broadcast(*m, SIM_DT); }
+    Camera c; cc.apply(c, (float)W / H);
+    gfx::profOn = true;
+    for (int f = 0; f < frames; f++) { offBind(off); mv.draw(*m, c, 8.0f + f / 60.0f, W, H, false); }
+    LOGI("perf %dx%d, %d kare:", W, H, frames);
+    gfx::profReport(frames);
+    gfx::profOn = false;
+    offSave(off, "out/perf.png");
+}
+
 // Uçtan uca arayüz akışı: menü -> takım seçimi (sahte SStats) -> maç öncesi -> maç -> duraklat -> devre -> maç sonu
 static void uiFlow(Offscreen* (*makeOff)(int, int), const std::string& outDir) {
     int W = 1356, H = 610;
@@ -234,6 +259,34 @@ static void uiFlow(Offscreen* (*makeOff)(int, int), const std::string& outDir) {
     app.key(KEY_S, true); run(0.2f); app.key(KEY_S, false); run(1.0f); shot("match2");
     app.key(KEY_ESC, true); run(0.1f); app.key(KEY_ESC, false); run(0.5f); shot("pause");
     app.key(KEY_ESC, true); run(0.1f); app.key(KEY_ESC, false); run(30.0f); shot("match3");
+}
+
+// Kamera açıları: gerçek uygulama akışıyla maça girip her açıdan bir kare
+static void camFlow(Offscreen* (*makeOff)(int, int), const std::string& outDir) {
+    int W = 1356, H = 610;
+    Offscreen* off = makeOff(W, H);
+    App app;
+    if (!app.init()) return;
+    app.resize(W, H);
+    double t = 1.0;
+    float u = H / 400.0f;
+    auto run = [&](float sec) { int n = (int)(sec * 60); for (int i = 0; i < n; i++) { t += 1.0 / 60; offBind(off); app.frame(t); } };
+    auto tap = [&](float x, float y) { app.pointer(1, 0, x, y); run(0.05f); app.pointer(1, 2, x, y); run(0.05f); };
+    run(0.5f);
+    tap(30 * u + 130 * u, 168 * u + 18 * u); run(0.4f);
+    float x1 = W - 22 * u;
+    tap(x1 - 250 * u + 120 * u, H - 72 * u + 25 * u); run(1.0f);
+    tap(W * 0.5f, H * 0.5f); run(1.0f);
+    app.debugFastForward(20); run(0.3f);
+    for (int c = 0; c < CAM_COUNT; c++) {
+        app.debugCam(c); run(0.9f);
+        offSave(off, outDir + strf("/cam_%d.png", c));
+        LOGI("kamera %d: %s", c, CAM_NAMES[c]);
+    }
+    // HUD düğmesiyle açı değiştirme
+    app.debugCam(0); run(0.2f);
+    tap(W - 52 * u - 75 * u, 11 * u + 13 * u); run(0.3f);
+    LOGI("HUD kamera düğmesi sonrası mod: %d (beklenen 1)", app.debugCamMode());
 }
 
 // Maç akışı: gol + tekrar, kullanıcı duran topu, devre arası, maç sonu, antrenman
@@ -288,6 +341,8 @@ int runDesktopTests(int argc, char** argv, Offscreen* (*makeOff)(int, int)) {
     if (cmd == "anims") shotAnims(makeOff, out);
     if (cmd == "match") matchShots(makeOff, out, argc > 3 ? atoi(argv[3]) : 1);
     if (cmd == "ui") uiFlow(makeOff, out);
+    if (cmd == "cams") camFlow(makeOff, out);
+    if (cmd == "perf") perfTest(makeOff, argc > 2 ? atoi(argv[2]) : 1280, argc > 3 ? atoi(argv[3]) : 576, argc > 4 ? atoi(argv[4]) : 10);
     if (cmd == "ui2") uiFlow2(makeOff, out);
     if (cmd == "sim") simMatches(argc > 2 ? atoi(argv[2]) : 4, argc > 3 ? (float)atof(argv[3]) : 300.0f);
     return 0;

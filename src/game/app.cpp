@@ -20,6 +20,8 @@ bool App::init() {
     if (!anim.load(ar.asset.skel)) { LOGI("animasyon yüklenemedi"); return false; }
     if (!ui.init(fUI, fDisp)) { LOGI("arayüz başlatılamadı"); return false; }
     mv.init(&r, &ar);
+    post.init();
+    if (const char* q = getenv("SAHA_QUALITY")) set.quality = atoi(q);
     loadSettings();
     audio.enabled = set.sound;
     audio.init();
@@ -42,6 +44,11 @@ void App::loadSettings() {
     std::vector<uint8_t> d;
     if (!plat::readFile(plat::storageDir() + "/settings.json", d)) return;
     Json j = Json::parse(std::string(d.begin(), d.end()));
+    set.camMode = (int)clampf((float)j["camMode"].num(0), 0, CAM_COUNT - 1);
+    set.quality = (int)clampf((float)j["quality"].num(3), 0, 3);
+    set.gameSpeed = (int)clampf((float)j["speed"].num(1), 0, 2);
+    set.showFps = j["fps"].num(1) != 0;
+    set.lastHome = (long long)j["lastHome"].num(0); set.lastAway = (long long)j["lastAway"].num(0); set.lastLeague = (long long)j["lastLeague"].num(0);
     set.camZoom = (int)j["cam"].num(1); set.difficulty = (int)j["diff"].num(1); set.halfMin = (int)j["half"].num(3);
     set.sound = j["sound"].num(1) != 0; set.vibrate = j["vib"].num(1) != 0; set.hints = j["hints"].num(1) != 0; set.userSide = (int)j["side"].num(0);
 }
@@ -49,7 +56,9 @@ void App::loadSettings() {
 void App::saveSettings() {
     Json j = Json::object();
     j.set("cam", Json::of(set.camZoom)).set("diff", Json::of(set.difficulty)).set("half", Json::of(set.halfMin))
-        .set("sound", Json::of(set.sound ? 1 : 0)).set("vib", Json::of(set.vibrate ? 1 : 0)).set("hints", Json::of(set.hints ? 1 : 0)).set("side", Json::of(set.userSide));
+        .set("sound", Json::of(set.sound ? 1 : 0)).set("vib", Json::of(set.vibrate ? 1 : 0)).set("hints", Json::of(set.hints ? 1 : 0)).set("side", Json::of(set.userSide))
+        .set("camMode", Json::of(set.camMode)).set("quality", Json::of(set.quality)).set("speed", Json::of(set.gameSpeed)).set("fps", Json::of(set.showFps ? 1 : 0))
+        .set("lastHome", Json::of((double)set.lastHome)).set("lastAway", Json::of((double)set.lastAway)).set("lastLeague", Json::of((double)set.lastLeague));
     std::string s = j.dump();
     plat::writeFile(plat::storageDir() + "/settings.json", s.data(), s.size());
 }
@@ -89,6 +98,7 @@ void App::startMatch(bool tr) {
     const TeamInfo* a = teamFor(1);
     if (!h || !a) return;
     teamA = *h; teamB = *a;
+    if (sel[0].remote && sel[1].remote) { set.lastHome = sel[0].ref.id; set.lastAway = sel[1].ref.id; set.lastLeague = sel[0].leagueId; saveSettings(); }
     prepareTeamColors(teamA, sel[0].remote ? sel[0].ref.id : 0);
     prepareTeamColors(teamB, sel[1].remote ? sel[1].ref.id : 0);
     if (sel[0].remote) teamA.logoTex = data.logo(sel[0].ref.id, sel[0].ref.logoUrl);
@@ -103,7 +113,8 @@ void App::startMatch(bool tr) {
     static const float diffs[4] = {0.15f, 0.45f, 0.72f, 0.95f};
     match->difficulty = diffs[std::max(0, std::min(3, set.difficulty))];
     int ut = tr ? 0 : set.userSide;
-    match->init(&teamA, &teamB, ut, set.halfMin * 60.0f, (uint32_t)(plat::timeSec() * 1000));
+    // oyun hızı simülasyonu hızlandırır; devrenin gerçek süresi seçilen dakika kalır
+    match->init(&teamA, &teamB, ut, set.halfMin * 60.0f * speedMul(), (uint32_t)(plat::timeSec() * 1000));
     if (tr) {
         match->trainingMode = true;
         for (int i = 1; i < NPL; i++) { match->pl[NPL + i].sentOff = true; match->pl[NPL + i].pos = vec2(-30 + i * 3.0f, pitch::HW + 9); }
@@ -116,7 +127,7 @@ void App::startMatch(bool tr) {
         m.phase = PH_PLAY; m.phaseT = 0;
     }
     mv.setTeams(teamA, teamB);
-    cam = CamCtl(); cam.zoom = set.camZoom;
+    cam = CamCtl(); cam.mode = set.camMode;
     simAcc = 0; replaying = false; goalWait = -1; banners.clear();
     for (auto& b : btn) { b.ptr = -1; b.down = b.rel = false; b.held = 0; }
     joyPtr = -1;
@@ -155,8 +166,9 @@ UserInput App::buildInput(float dt) {
     vec2 km((keys[KEY_RIGHT] ? 1.0f : 0.0f) - (keys[KEY_LEFT] ? 1.0f : 0.0f), (keys[KEY_DOWN] ? 1.0f : 0.0f) - (keys[KEY_UP] ? 1.0f : 0.0f));
     if (length(km) > 0) mv = normalize(km);
     if (length(padL) > 0.2f) mv = clampLen(padL, 1.0f);
-    // ekran: sağ = +x, aşağı = +z (kamera -z'ye bakıyor)
-    in.move = mv;
+    // ekran yönünü kameranın yer düzlemindeki yönüne çevir (sağ, yukarı)
+    vec2 fw = cam.fwd, rt(-fw.y, fw.x);
+    in.move = rt * mv.x + fw * (-mv.y);
     in.sprint = btn[4].down || keys[KEY_E] || keys[KEY_SHIFT] || padRT > 0.4f;
     auto combine = [&](int b, Key k1, Key k2, bool& down, bool& rel, float& held) {
         bool d = btn[b].down || keys[k1] || keys[k2];
@@ -236,10 +248,10 @@ void App::stepMatch(float dt) {
             replayAngle = rand() % 2;
         }
     }
-    simAcc += dt;
+    simAcc += dt * speedMul();
     int n = 0;
     UserInput in = buildInput(dt);
-    while (simAcc >= SIM_DT && n < 4) {
+    while (simAcc >= SIM_DT && n < 9) {
         m.step(&in);
         handleEvents();
         // tek seferlik düğme olaylarını tüket
@@ -247,7 +259,7 @@ void App::stepMatch(float dt) {
         simAcc -= SIM_DT;
         n++;
     }
-    if (n == 4) simAcc = 0;
+    if (n == 9) simAcc = 0;
     for (auto& b : btn) b.rel = false;
     for (int k = 0; k < KEY_COUNT; k++) keysPrev[k] = keys[k];
     cam.broadcast(m, dt);
@@ -263,9 +275,77 @@ void App::stepMatch(float dt) {
 }
 
 // ======================= Ana döngü =======================
+void App::updatePerf(double realDt) {
+    float d = (float)std::min(realDt, 0.25);
+    perfEma = perfEma * 0.92f + d * 0.08f;
+    fpsVal = 1.0f / std::max(perfEma, 1e-3f);
+    if (set.quality != 3 || paused) return;
+    perfT += d;
+    if (perfT < 1.0f) return;
+    perfT = 0;
+    // kare süresine göre çözünürlük: yavaşsa hemen düş, uzun süre akıcıysa yavaşça yüksel
+    if (perfEma > 1.0f / 50.0f && perfScale > 0.5f) { perfScale = std::max(0.5f, perfScale * 0.86f); perfGood = 0; }
+    else if (perfEma < 1.0f / 57.0f) { if (++perfGood >= 6 && perfScale < 1.0f) { perfScale = std::min(1.0f, perfScale * 1.08f); perfGood = 0; } }
+    else perfGood = 0;
+}
+
+// Açılışta gerçek takımlar: son seçilenler ya da Süper Lig'den Galatasaray - Fenerbahçe (logolarıyla)
+void App::autoPickDefaults() {
+    if (autoPicked || sel[0].remote || sel[1].remote) return;
+    if (data.leaguesState == LS_ERROR) { autoPicked = true; return; }   // internet yok: kurgusal takımlar kalır
+    if (data.leaguesState != LS_READY || data.leagues.empty()) return;
+    const LeagueRef* L = nullptr;
+    for (auto& l : data.leagues) if (set.lastLeague && l.id == set.lastLeague) { L = &l; break; }
+    if (!L) L = &data.leagues[0];
+    auto st = data.leagueState.find(L->id);
+    if (st == data.leagueState.end() || st->second == LS_IDLE) { data.loadLeagueTeams(*L); return; }
+    if (st->second == LS_LOADING) return;
+    auto& teams = data.leagueTeams[L->id];
+    if (st->second == LS_ERROR || teams.size() < 2) { autoPicked = true; return; }
+    auto find = [&](long long id, const char* name) -> int {
+        for (size_t i = 0; i < teams.size(); i++)
+            if ((id && teams[i].id == id) || (!id && name && teams[i].name.find(name) != std::string::npos)) return (int)i;
+        return -1;
+    };
+    int a = set.lastHome ? find(set.lastHome, nullptr) : -1, b = set.lastAway ? find(set.lastAway, nullptr) : -1;
+    if (a < 0) a = find(0, "Galatasaray");
+    if (b < 0 || b == a) b = find(0, "Fenerbah");
+    if (a < 0) a = 0;
+    if (b < 0 || b == a) b = a == 0 ? 1 : 0;
+    for (int s = 0; s < 2; s++) {
+        const TeamRef& r = teams[s == 0 ? a : b];
+        sel[s].remote = true; sel[s].ref = r; sel[s].leagueId = L->id;
+        data.loadTeam(r); data.logo(r.id, r.logoUrl);
+    }
+    autoPicked = true;
+}
+
 void App::frame(double now) {
+    updatePerf(lastNow > 0 ? now - lastNow : 1.0 / 60.0);
+    autoPickDefaults();
     float dt = lastNow > 0 ? (float)std::min(0.1, now - lastNow) : 1.0f / 60.0f;
     lastNow = now;
+    // 3D sahne hedefi: kaliteye göre çözünürlük, MSAA, gölge ve seyirci yoğunluğu
+    GLint target = 0;
+    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &target);
+    {
+        int q = set.quality;
+        int maxH = q == 0 ? 600 : (q == 1 ? 810 : 1080);
+        float sc = q == 3 ? perfScale : 1.0f;
+        int sh = std::max(std::min(H, 240), std::min(H, (int)(maxH * sc)));
+        int sw = std::max(1, (int)((float)W * sh / std::max(1, H) + 0.5f));
+        bool ok = post.begin(sw, sh, 4);
+        RW = ok ? sw : W; RH = ok ? sh : H; postOn = ok;
+        if (!ok) { glBindFramebuffer(GL_FRAMEBUFFER, (GLuint)target); glViewport(0, 0, W, H); }
+        static const int lightsQ[3] = {1, 2, 4};
+        static const float crowdQ[3] = {0.45f, 0.7f, 1.0f}, bloomQ[3] = {0.0f, 0.2f, 0.24f};
+        if (q == 3) {
+            ar.shadowLights = perfScale > 0.82f ? 4 : (perfScale > 0.64f ? 2 : 1);
+            r.crowdFrac = perfScale > 0.82f ? 1.0f : (perfScale > 0.64f ? 0.75f : 0.5f);
+            postP.bloom = perfScale > 0.55f ? 0.24f : 0.0f;
+        } else { ar.shadowLights = lightsQ[q]; r.crowdFrac = crowdQ[q]; postP.bloom = bloomQ[q]; }
+        postP.sharpen = RH < H ? 0.12f + 0.45f * (1.0f - (float)RH / H) : 0.0f;
+    }
     if (paused) dt = 0;
     time += dt;
     screenT += dt;
@@ -293,7 +373,7 @@ void App::frame(double now) {
         c.fovy = lerpf(52.0f, 31.0f, k) * DEG;
         c.update(aspect);
         for (auto& p : m.pl) { p.anim.update(anim, AnimInput(), dt, p.pose); }
-        mv.draw(m, c, time, W, H, false);
+        mv.draw(m, c, time, RW, RH, false);
         audio.setCrowd(0.6f, 0.3f);
         break;
     }
@@ -312,15 +392,16 @@ void App::frame(double now) {
             if (replayAngle == 0) { c.eye = vec3(gs * (pitch::HL + 9.0f), 2.6f, b.z * 0.4f + 6.0f); c.target = b; c.fovy = 40 * DEG; }
             else { c.eye = vec3(b.x - gs * 8.0f, 4.0f, b.z + 16.0f); c.target = b + vec3(0, 0.5f, 0); c.fovy = 38 * DEG; }
             c.update(aspect);
-            mv.drawReplay(m, f, c, time, W, H);
+            mv.drawReplay(m, f, c, time, RW, RH);
         } else {
             cam.apply(c, aspect);
             if (shake > 0) { c.eye += vec3(std::sin(time * 70) * shake, std::cos(time * 63) * shake, 0); c.update(aspect); shake -= dt; }
-            mv.draw(m, c, time, W, H, screen == SC_MATCH);
+            mv.draw(m, c, time, RW, RH, screen == SC_MATCH);
         }
         break;
     }
     }
+    if (postOn) post.end((GLuint)target, W, H, postP);
     // ---------------- Arayüz ----------------
     ui.begin(W, H, time);
     switch (screen) {
@@ -332,6 +413,10 @@ void App::frame(double now) {
     case SC_HALFTIME: drawStats(false); break;
     case SC_FULLTIME: drawStats(true); break;
     }
+    if (set.showFps) {
+        float u = ui.u;
+        ui.text(0, W - std::max(insetR, 0) - 8 * u, H - 16 * u, 11 * u, strf("%d FPS · %dp", (int)(fpsVal + 0.5f), RH), withA(TXT, 0.75f), AL_RIGHT);
+    }
     ui.end();
 }
 
@@ -342,8 +427,8 @@ void App::drawBackground3D(float t) {
     c.eye = vec3(std::cos(a) * 70.0f, 26.0f + 6 * std::sin(t * 0.07f), std::sin(a) * 52.0f);
     c.target = vec3(0, 2, 0);
     c.fovy = 46 * DEG;
-    c.update((float)W / std::max(1, H));
-    r.begin(W, H, c, t);
+    c.update((float)RW / std::max(1, RH));
+    r.begin(RW, RH, c, t);
     vec4 rip[2]; float rt[2] = {10, 10};
     r.drawWorld(0.15f, rip, rt);
     r.drawGlows();
@@ -575,7 +660,7 @@ void App::drawPicker() {
         if (ui.clicked(rc)) {
             Sel& s = sel[pickerSide];
             if (c.builtinIdx >= 0) { s.remote = false; s.builtinIdx = c.builtinIdx; }
-            else { s.remote = true; s.ref = c.ref; data.loadTeam(c.ref); data.logo(c.ref.id, c.ref.logoUrl); }
+            else { s.remote = true; s.ref = c.ref; s.leagueId = pickerLeague >= 0 && pickerLeague < (int)data.leagues.size() ? data.leagues[pickerLeague].id : 0; data.loadTeam(c.ref); data.logo(c.ref.id, c.ref.logoUrl); }
             pickerSide = -1;
             return;
         }
@@ -723,14 +808,19 @@ void App::drawMatchHUD() {
             m.pl[NPL].pos = m.goalCenter(1) + vec2(m.dir[1] * 1.0f, 0);
         }
     }
+    // kamera açısı düğmesi (duraklat düğmesinin solunda): her dokunuşta sonraki açı
+    if (!replaying && !paused) {
+        float bw = 150 * u, bh = 26 * u;
+        Rect cr(W - std::max(insetR, 0) - 52 * u - bw, 11 * u, bw, bh);
+        if (button(cr, std::string("KAMERA: ") + CAM_NAMES[set.camMode])) { set.camMode = (set.camMode + 1) % CAM_COUNT; cam.mode = set.camMode; saveSettings(); }
+    }
     // duraklat
     if (paused) {
         ui.rect(Rect(0, 0, (float)W, (float)H), withA(INK, 0.7f));
         ui.text(1, W * 0.5f, 60 * u, 48 * u, "DURAKLATILDI", TXT, AL_CENTER);
         float bw = 230 * u;
         if (button(Rect(W * 0.5f - bw * 0.5f, 140 * u, bw, 38 * u), "DEVAM", 1)) resume();
-        const char* zn[3] = {"KAMERA: YAKIN", "KAMERA: ORTA", "KAMERA: GENİŞ"};
-        if (button(Rect(W * 0.5f - bw * 0.5f, 188 * u, bw, 34 * u), zn[set.camZoom])) { set.camZoom = (set.camZoom + 1) % 3; cam.zoom = set.camZoom; saveSettings(); }
+        if (button(Rect(W * 0.5f - bw * 0.5f, 188 * u, bw, 34 * u), std::string("KAMERA: ") + CAM_NAMES[set.camMode])) { set.camMode = (set.camMode + 1) % CAM_COUNT; cam.mode = set.camMode; saveSettings(); }
         if (button(Rect(W * 0.5f - bw * 0.5f, 232 * u, bw, 34 * u), set.sound ? "SES: AÇIK" : "SES: KAPALI")) {
             set.sound = !set.sound; audio.enabled = set.sound; if (!set.sound) audio.stopAll(); saveSettings();
         }
@@ -830,20 +920,26 @@ void App::drawSettings() {
     if (button(Rect(x0, 14 * u, 84 * u, 28 * u), "‹ GERİ")) { goTo(SC_MENU); return; }
     ui.text(1, x0 + 100 * u, 10 * u, 34 * u, "AYARLAR", TXT);
     struct Opt { const char* n; std::string v; };
-    const char* zn[3] = {"YAKIN", "ORTA", "GENİŞ"};
-    Opt opts[4] = {{"KAMERA", zn[set.camZoom]}, {"SES", set.sound ? "AÇIK" : "KAPALI"}, {"TİTREŞİM", set.vibrate ? "AÇIK" : "KAPALI"}, {"İPUÇLARI", set.hints ? "AÇIK" : "KAPALI"}};
-    for (int i = 0; i < 4; i++) {
-        float y = 70 * u + i * 46 * u;
-        ui.text(1, x0, y + 4 * u, 24 * u, opts[i].n, TXT);
-        if (button(Rect(x0 + 200 * u, y, 160 * u, 34 * u), opts[i].v)) {
-            if (i == 0) set.camZoom = (set.camZoom + 1) % 3;
-            if (i == 1) { set.sound = !set.sound; audio.enabled = set.sound; if (!set.sound) audio.stopAll(); else audio.setCrowd(0.25f, 0); }
-            if (i == 2) set.vibrate = !set.vibrate;
-            if (i == 3) set.hints = !set.hints;
+    static const char* qn[4] = {"DÜŞÜK", "ORTA", "YÜKSEK", "OTOMATİK"};
+    static const char* sp[3] = {"NORMAL", "HIZLI", "ÇOK HIZLI"};
+    Opt opts[7] = {{"KAMERA", CAM_NAMES[set.camMode]}, {"GRAFİK", qn[set.quality]}, {"OYUN HIZI", sp[set.gameSpeed]}, {"FPS GÖSTER", set.showFps ? "AÇIK" : "KAPALI"},
+                   {"SES", set.sound ? "AÇIK" : "KAPALI"}, {"TİTREŞİM", set.vibrate ? "AÇIK" : "KAPALI"}, {"İPUÇLARI", set.hints ? "AÇIK" : "KAPALI"}};
+    for (int i = 0; i < 7; i++) {
+        int col = i / 4, row = i % 4;
+        float x = x0 + col * 330 * u, y = 64 * u + row * 44 * u;
+        ui.text(1, x, y + 5 * u, 20 * u, opts[i].n, TXT);
+        if (button(Rect(x + 150 * u, y, 150 * u, 34 * u), opts[i].v)) {
+            if (i == 0) { set.camMode = (set.camMode + 1) % CAM_COUNT; cam.mode = set.camMode; }
+            if (i == 1) { set.quality = (set.quality + 1) % 4; perfScale = 1.0f; }
+            if (i == 2) set.gameSpeed = (set.gameSpeed + 1) % 3;
+            if (i == 3) set.showFps = !set.showFps;
+            if (i == 4) { set.sound = !set.sound; audio.enabled = set.sound; if (!set.sound) audio.stopAll(); else audio.setCrowd(0.25f, 0); }
+            if (i == 5) set.vibrate = !set.vibrate;
+            if (i == 6) set.hints = !set.hints;
             saveSettings();
         }
     }
-    float y = 270 * u;
+    float y = 248 * u;
     ui.text(0, x0, y, 13 * u, "KLAVYE: Ok tuşları yön • S pas • W ara pas • A orta • D şut • E/Shift depar • Z çalım • Q oyuncu değiştir • Esc duraklat", MUT, AL_LEFT, W - 2 * x0);
     ui.text(0, x0, y + 20 * u, 13 * u, "GAMEPAD: Sol çubuk yön • A pas • Y ara pas • X orta • B şut • RT depar • RB çalım • LB değiştir • Start duraklat", MUT, AL_LEFT, W - 2 * x0);
     ui.text(0, x0, y + 40 * u, 13 * u, "SAVUNMA: PAS basılı = pres, kısa dokunuş = müdahale • ŞUT = kayarak müdahale • ARA PAS = ikinci adam presi", MUT, AL_LEFT, W - 2 * x0);

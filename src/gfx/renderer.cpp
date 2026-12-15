@@ -1,3 +1,5 @@
+#include <random>
+#include <algorithm>
 #include "renderer.h"
 #include "shaders.h"
 #include "../../third_party/stb_truetype.h"
@@ -125,6 +127,8 @@ bool Renderer::init(uint32_t seed, const std::vector<uint8_t>& fontTTF) {
     glBindVertexArray(crowdMesh.vao);
     glGenBuffers(1, &crowdInst);
     glBindBuffer(GL_ARRAY_BUFFER, crowdInst);
+    // sıra karıştırılır: düşük kalitede ilk N örnek çizilince seyirci tribünlere eşit dağılır
+    { std::mt19937 g(1234); std::shuffle(geo.crowd.begin(), geo.crowd.end(), g); }
     glBufferData(GL_ARRAY_BUFFER, geo.crowd.size() * sizeof(CrowdInst), geo.crowd.data(), GL_STATIC_DRAW);
     glEnableVertexAttribArray(4);
     glVertexAttribPointer(4, 3, GL_FLOAT, GL_FALSE, sizeof(CrowdInst), (void*)0);
@@ -185,23 +189,20 @@ void Renderer::begin(int w, int h, const Camera& c, float t) {
 }
 
 void Renderer::drawWorld(float crowdExcite, const vec4 ripple[2], const float rippleT[2]) {
-    // Gökyüzü
-    glDepthMask(GL_FALSE);
-    applyCommon(sSky);
-    sSky.set("uInvVP", cam_->invVP);
-    skyTri.draw();
-    glDepthMask(GL_TRUE);
+    gfx::profMark("gök");
     // Zemin
     applyCommon(sGrass);
     glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, tGrass);
     glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D, tVar);
     sGrass.set("uGrass", 0); sGrass.set("uVar", 1);
     geo.ground.draw();
+    gfx::profMark("zemin");
     // Tribünler
     glDisable(GL_CULL_FACE);
     applyCommon(sLit);
     geo.stands.draw();
     geo.goalFrames.draw();
+    gfx::profMark("tribün");
     // LED ve panolar
     applyCommon(sLed);
     glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, tBanner);
@@ -211,9 +212,17 @@ void Renderer::drawWorld(float crowdExcite, const vec4 ripple[2], const float ri
     geo.ledBands.draw();
     sLed.set("uMode", 1.0f);
     geo.boards.draw();
+    gfx::profMark("pano");
     // Bayraklar
     applyCommon(sFlag);
     geo.flags.draw();
+    gfx::profMark("bayrak");
+    // Gökyüzü: opak geometriden sonra, yalnız görünen piksellerde gölgelenir
+    glDepthMask(GL_FALSE);
+    applyCommon(sSky);
+    sSky.set("uInvVP", cam_->invVP);
+    skyTri.draw();
+    glDepthMask(GL_TRUE);
     // Seyirci (MSAA ile alfa->kapsama)
     applyCommon(sCrowd);
     glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, tCrowd);
@@ -223,7 +232,8 @@ void Renderer::drawWorld(float crowdExcite, const vec4 ripple[2], const float ri
     glUniform3fv(sCrowd.u("uHome"), 2, &hc[0].x);
     glUniform3fv(sCrowd.u("uAway"), 2, &ac[0].x);
     glEnable(GL_SAMPLE_ALPHA_TO_COVERAGE);
-    crowdMesh.drawInstanced(crowdCount);
+    crowdMesh.drawInstanced(std::max(1, (int)(crowdCount * crowdFrac)));
+    gfx::profMark("seyirci");
     // Ağlar
     applyCommon(sNet);
     glActiveTexture(GL_TEXTURE0); glBindTexture(GL_TEXTURE_2D, tNet);
@@ -235,6 +245,7 @@ void Renderer::drawWorld(float crowdExcite, const vec4 ripple[2], const float ri
     }
     glDisable(GL_SAMPLE_ALPHA_TO_COVERAGE);
     glEnable(GL_CULL_FACE);
+    gfx::profMark("ağ");
 }
 
 void Renderer::drawGlows() {

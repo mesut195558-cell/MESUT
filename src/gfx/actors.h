@@ -20,6 +20,7 @@ struct BallDraw {
 
 class ActorRenderer {
 public:
+    int shadowLights = 4;   // kaliteye göre gölge düşüren ışık sayısı
     bool init(const std::vector<uint8_t>& numberFont);
     // Gölgeler sahadan sonra, oyunculardan önce çizilir
     void drawShadows(Renderer& r, const std::vector<ActorDraw>& actors, const BallDraw* ball, const vec3* goalPos = nullptr);
