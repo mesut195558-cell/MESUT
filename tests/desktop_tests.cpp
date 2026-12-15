@@ -256,6 +256,8 @@ static void passTest(bool assist) {
         p.vel = vec2(); p.state = S_MOVE;
         m->ball.owner = passer; m->ball.pos = vec3(p.pos.x, pitch::BALL_R, p.pos.y); m->ball.vel = vec3();
         m->ball.lastTouch = passer; m->ball.lastTeam = 0; m->possTeam = 0; m->controlled = passer;
+        m->phase = PH_PLAY; m->phaseT = 0; m->taker = -1;
+        for (auto& q : m->pl) { q.useTarget = false; q.hasFaceTarget = false; }
         int target = -1;
         if (backPass) target = 0;
         else {
@@ -278,7 +280,7 @@ static void passTest(bool assist) {
             if (m->pl[0].state == S_GKHOLD && backPass) { got = 0; break; }
             if (m->phase != PH_PLAY) break;
         }
-        if (backPass) { gkN++; if (got == 0) gkOk++; if (ownGoal) gkOwnGoal++; }
+        if (backPass) { gkN++; if (got == 0) gkOk++; if (ownGoal) gkOwnGoal++; if (got != 0 && trial < 12) LOGI("  geri pas %d: alan %d, faz %d, top (%.1f,%.1f) hız %.1f, kaleci (%.1f,%.1f) durum %d", trial, got, m->phase, m->ball.pos.x, m->ball.pos.z, length(vec2(m->ball.vel.x, m->ball.vel.z)), m->pl[0].pos.x, m->pl[0].pos.y, m->pl[0].state); }
         else { n++; if (got == target) ok++; else if (got >= 0 && got < NPL) ownTeam++; else lost++; }
         delete m;
     }
@@ -380,6 +382,77 @@ static void gestureFlow(Offscreen* (*makeOff)(int, int), const std::string& outD
         }
     }
     LOGI("sağ dokunuş: şut sayısı %d -> %d", sh0, m->stats[m->userTeam].shots);
+}
+
+
+// Kadro, turnuva, kariyer, antrenman sıfırlama
+static void modesFlow(Offscreen* (*makeOff)(int, int), const std::string& outDir) {
+    std::remove("/tmp/saha_store/settings.json");
+    std::remove("/tmp/saha_store/comp_1.json"); std::remove("/tmp/saha_store/comp_2.json");
+    int W = 1356, H = 610;
+    Offscreen* off = makeOff(W, H);
+    App app;
+    if (!app.init()) return;
+    app.resize(W, H);
+    double t = 1.0;
+    auto run = [&](float sec) { int n = (int)(sec * 60); for (int i = 0; i < n; i++) { t += 1.0 / 60; offBind(off); app.frame(t); } };
+    auto shot = [&](const char* n) { offSave(off, outDir + "/mod_" + n + ".png"); LOGI("ekran: %s", n); };
+    run(0.6f);
+    // kadro
+    TeamInfo* tm = app.debugTeam(0);
+    std::string a0 = tm->squad[3].name, b0 = tm->squad[12].name;
+    app.debugSquad(0); run(0.5f); shot("kadro");
+    std::swap(tm->squad[3], tm->squad[12]);   // dokunuşla aynı işlem (yer değiştirme)
+    LOGI("kadro: %s <-> %s, şimdi ilk 11'de %s", a0.c_str(), b0.c_str(), tm->squad[3].name.c_str());
+    // turnuva
+    app.debugComp(1); run(0.4f); shot("turnuva");
+    Competition& c = app.debugCompRef();
+    for (int k = 0; k < 4 && !c.finished(); k++) { app.debugCompSim(); run(0.1f); }
+    run(0.3f); shot("turnuva_bitti");
+    LOGI("turnuva: bitti %d, tur sayısı %d, final %s - %s", c.finished(), (int)c.rounds.size(),
+         c.rounds.size() == 3 ? c.teams[c.rounds[2][0].a].name.c_str() : "-", c.rounds.size() == 3 ? c.teams[c.rounds[2][0].b].name.c_str() : "-");
+    // kariyer
+    app.debugComp(2); run(0.3f);
+    for (int k = 0; k < 5; k++) { app.debugCompSim(); run(0.05f); }
+    run(0.3f); shot("kariyer");
+    Competition& c2 = app.debugCompRef();
+    int played = 0; for (auto& tt : c2.teams) played += tt.w + tt.d + tt.l;
+    LOGI("kariyer: %d takım, %d hafta, oynanan tur %d, toplam maç kaydı %d", (int)c2.teams.size(), (int)c2.rounds.size(), c2.round, played / 2);
+}
+
+
+// Yayın açılışı ve maç sonu oyuncu notları
+static void introFlow(Offscreen* (*makeOff)(int, int), const std::string& outDir) {
+    int W = 1356, H = 610;
+    Offscreen* off = makeOff(W, H);
+    App app;
+    if (!app.init()) return;
+    app.resize(W, H);
+    double t = 1.0;
+    float u = H / 400.0f;
+    auto run = [&](float sec) { int n = (int)(sec * 60); for (int i = 0; i < n; i++) { t += 1.0 / 60; offBind(off); app.frame(t); } };
+    auto tap = [&](float x, float y) { app.pointer(1, 0, x, y); run(0.05f); app.pointer(1, 2, x, y); run(0.05f); };
+    auto shot = [&](const char* n) { offSave(off, outDir + "/intro_" + n + ".png"); LOGI("ekran: %s", n); };
+    run(0.5f);
+    tap(30 * u + 130 * u, 168 * u + 18 * u); run(0.4f);
+    float x1 = W - 22 * u;
+    tap(x1 - 250 * u + 120 * u, H - 72 * u + 25 * u); run(1.0f);
+    tap(W * 0.5f, H * 0.5f);   // ön ekran -> maç
+    Match* m = app.debugMatch();
+    LOGI("açılış süresi %.1f, faz %d", m ? m->introLen : -1.0f, m ? (int)m->phase : -1);
+    run(1.5f); shot("1_tur");
+    run(2.5f); shot("2_kaydirma");
+    run(2.6f); shot("3_vinc");
+    run(3.0f);
+    m = app.debugMatch();
+    LOGI("açılıştan sonra faz %d (PH_INTRO=%d)", (int)m->phase, (int)PH_INTRO);
+    app.debugFastForward(600); run(0.2f);
+    int g = 0, a = 0, sh = 0, sv = 0, ps = 0;
+    for (auto& p : m->pl) { g += p.ps.goals; a += p.ps.assists; sh += p.ps.shots; sv += p.ps.saves; ps += p.ps.passes; }
+    LOGI("oyuncu istatistikleri: gol %d (skor %d-%d), asist %d, şut %d (takım %d), kurtarış %d, pas %d (takım %d)", g, m->score[0], m->score[1], a, sh,
+         m->stats[0].shots + m->stats[1].shots, sv, ps, m->stats[0].passes + m->stats[1].passes);
+    m->half = 2; m->gameSec = 5400 + m->addedTime + 1; run(3.0f);
+    shot("4_mac_sonu");
 }
 
 // Uçtan uca arayüz akışı: menü -> takım seçimi (sahte SStats) -> maç öncesi -> maç -> duraklat -> devre -> maç sonu
@@ -491,6 +564,8 @@ int runDesktopTests(int argc, char** argv, Offscreen* (*makeOff)(int, int)) {
     if (cmd == "anims") shotAnims(makeOff, out);
     if (cmd == "match") matchShots(makeOff, out, argc > 3 ? atoi(argv[3]) : 1);
     if (cmd == "ui") uiFlow(makeOff, out);
+    if (cmd == "modes") modesFlow(makeOff, out);
+    if (cmd == "intro") introFlow(makeOff, out);
     if (cmd == "gesture") gestureFlow(makeOff, out);
     if (cmd == "watch") watchFlow(makeOff, out);
     if (cmd == "pass") { passTest(false); passTest(true); }

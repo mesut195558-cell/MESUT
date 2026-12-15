@@ -218,6 +218,17 @@ vec2 Match::receivePoint(const Player& p) const {
     return b + d * std::min(30.0f, s * s / 0.9f * 0.5f);
 }
 
+void Match::resetTraining() {
+    int t = userTeam >= 0 ? userTeam : 0;
+    Player& q = pl[t * NPL + 10];
+    q.pos = vec2(dir[t] * 22.0f, 0); q.vel = vec2(); q.state = S_MOVE; q.facing = angleOf(vec2((float)dir[t], 0)); q.prevPos = q.pos;
+    Player& gk = pl[(1 - t) * NPL];
+    gk.pos = vec2(dir[t] * (HL - 1.0f), 0); gk.vel = vec2(); gk.state = S_MOVE; gk.prevPos = gk.pos;
+    ball = Ball(); ball.pos = vec3(q.pos.x + dir[t] * 0.8f, BALL_R, 0);
+    phase = PH_PLAY; phaseT = 0; passReceiver = -1; controlled = q.id; trainIdle = 0;
+    for (auto& p : pl) if (p.state == S_KICK || p.state == S_GKHOLD || p.state == S_THROWIN) p.state = S_MOVE;
+}
+
 float Match::lineReadErr(const Player& p) const {
     // yavaş değişen, oyuncuya özgü algı hatası: dikkat (vizyon + soğukkanlılık) düştükçe büyür
     float focus = 0.5f * (p.info->a.vision + p.info->a.composure);
@@ -304,8 +315,10 @@ void Match::doKick(Player& p) {
     case K_THROUGH: {
         // pas sert ve hızlı gitsin: varışta 9-12 m/s (ara pas 6.5-10 m/s)
         float vEnd = k.type == K_THROUGH ? 6.5f + k.power * 3.5f : 9.0f + k.power * 3.0f;
+        if (k.receiver >= 0 && pl[k.receiver].idx == 0 && pl[k.receiver].team == p.team) vEnd = 4.5f;   // kaleciye yumuşak geri pas
         float v0 = groundPassSpeed(dist, vEnd);
         float sig = (0.012f + 0.06f * (1 - a.pass) + 0.03f * press + 0.04f * saturate(faceErr - 0.8f) + 0.02f * fatigue) * diffK;
+        if (assist && p.team == userTeam && k.type != K_SHOT) sig *= 0.55f;
         float e = rng.normal() * sig;
         vec2 h = rot(dir2, e) * (v0 * (1.0f + rng.normal() * sig * 0.6f));
         vel = vec3(h.x, 0.25f, h.y);
@@ -363,7 +376,7 @@ void Match::doKick(Player& p) {
     events.push_back(ev);
     TeamStats& st = stats[p.team];
     if (k.type == K_SHOT || k.type == K_PENALTY || (k.type == K_HEADER && length(k.target - from) < 25 && std::fabs(k.target.x) > HL - 0.5f)) {
-        st.shots++;
+        st.shots++; p.ps.shots++;
         // isabetli mi: kale çizgisine izdüşüm
         vec3 tv = vel;
         float tx = dir[p.team] * HL;
@@ -375,7 +388,7 @@ void Match::doKick(Player& p) {
             }
         }
     } else if (k.type != K_GKKICK || true) {
-        if (k.type == K_PASS || k.type == K_THROUGH || k.type == K_LOB || k.type == K_CROSS || k.type == K_GKTHROW || k.type == K_THROW) st.passes++;
+        if (k.type == K_PASS || k.type == K_THROUGH || k.type == K_LOB || k.type == K_CROSS || k.type == K_GKTHROW || k.type == K_THROW) { st.passes++; p.ps.passes++; }
     }
     // ofsayt anlık görüntüsü (taç ve kornerde ofsayt yok)
     bool noOffside = (phase == PH_SETPIECE && (restart == RS_THROWIN || restart == RS_CORNER || restart == RS_GOALKICK)) || k.type == K_THROW;
@@ -604,6 +617,30 @@ void Match::updateAnimation(Player& p, float dt) {
 }
 
 // ---------------- Kaleci ----------------
+bool Match::predictCross(float gx, float& tt, float& zc, float& yc) const {
+    vec3 p = ball.pos, v = ball.vel, sp = ball.spin;
+    const float h = 1.0f / 120.0f;
+    for (int i = 0; i < 200; i++) {
+        float s = length(v);
+        vec3 a = v * (-DRAG * s);
+        bool air = p.y > BALL_R + 0.005f || v.y > 0.2f;
+        if (air) { a.y -= G; a += cross(sp, v) * MAGNUS; }
+        else a += vec3(v.x, 0, v.z) * -0.35f;
+        v += a * h;
+        vec3 np = p + v * h;
+        if (np.y < BALL_R) { np.y = BALL_R; if (v.y < 0) v.y = -v.y * 0.55f; }
+        sp = sp * (1.0f - 0.4f * h);
+        if ((p.x - gx) * (np.x - gx) <= 0 && std::fabs(np.x - p.x) > 1e-6f) {
+            float f = (gx - p.x) / (np.x - p.x);
+            vec3 c = p + (np - p) * f;
+            tt = (i + f) * h; zc = c.z; yc = c.y;
+            return true;
+        }
+        p = np;
+    }
+    return false;
+}
+
 void Match::stepGK(Player& gk) {
     int t = gk.team;
     vec2 own = goalCenter(t);
@@ -616,20 +653,29 @@ void Match::stepGK(Player& gk) {
         vec2 start = gk.prevPos;
         (void)start;
         vec2 to = tgt - gk.pos;
-        float reach = 1.0f + 0.5f * gk.info->a.gk;
+        float reach = 1.15f + 0.55f * gk.info->a.gk;
         gk.vel = to / std::max(0.06f, 0.42f - T) * 0.9f;
         gk.vel = clampLen(gk.vel, 6.5f * reach);
         if (T > 0.45f) gk.vel *= 0.2f;
         gk.y = gk.diveHeight * 1.6f * std::sin(clampf(T / 0.6f, 0, 1) * PI) * k;
+        // dalış başında yörüngeyi izleyip hedefi düzelt (falso, sürtünme)
+        if (!gk.saveDone && T > -0.05f && T < 0.30f && ball.owner < 0) {
+            float t2, z2, y2;
+            if (predictCross(gk.prevPos.x, t2, z2, y2)) {
+                float a = clampf((0.35f + 0.55f * gk.info->a.gk) * 10.0f * SIM_DT, 0.0f, 1.0f);
+                gk.diveTarget.z = lerpf(gk.diveTarget.z, z2, a);
+                gk.diveTarget.y = lerpf(gk.diveTarget.y, y2, a);
+            }
+        }
         // kurtarış kontrolü
-        if (!gk.saveDone && T < 0.75f) {
+        if (!gk.saveDone && T < 0.95f) {
             vec3 body(gk.pos.x, 0.35f + gk.diveHeight * 1.5f * k, gk.pos.y);
             vec2 side = vec2(0, gk.diveSide);
             vec3 hand = body + vec3(0, 0.35f * k, 0) + fromXZ(normalize(tgt - gk.pos + vec2(1e-4f, 0)) * 0.9f * k);
             vec3 bp = ball.pos;
             auto segDist = [](vec3 p, vec3 a, vec3 b) { vec3 ab = b - a; float tt = clampf(dot(p - a, ab) / dot(ab, ab), 0, 1); return length(p - (a + ab * tt)); };
             float d = segDist(bp, vec3(gk.pos.x, 0.2f, gk.pos.y), hand);
-            float catchR = 0.32f + 0.18f * gk.info->a.gk;
+            float catchR = 0.42f + 0.22f * gk.info->a.gk;
             if (d < catchR && ball.vel.x * sdir > -2.0f + 0) {
                 gk.saveDone = true;
                 float spd = length(ball.vel);
@@ -646,7 +692,7 @@ void Match::stepGK(Player& gk) {
                     ball.vel = v; ball.lastTouch = gk.id; ball.lastTeam = t; ball.owner = -1;
                     gk.touchCooldown = 0.8f;
                 }
-                stats[t].saves++;
+                stats[t].saves++; gk.ps.saves++;
                 events.push_back({MatchEvent::SAVE, t, gk.id, length(ball.vel)});
             }
         }
@@ -656,18 +702,23 @@ void Match::stepGK(Player& gk) {
     if (gk.state != S_MOVE) return;
     // tehlikeli şut algıla
     vec3 bv = ball.vel;
-    if (ball.owner < 0 && bv.x * sdir > (ball.lastTeam == t ? 3.0f : 6.0f)) {   // kendi takımının topu kaleye gidiyorsa da
+    // kendi takımının topu: kaleciye verilen pas değilse ve hızlıysa kurtarmaya çalış (geri pası ayakla karşılar)
+    bool ownBall = ball.lastTeam == t;
+    if (ball.owner < 0 && (!ownBall || passReceiver != gk.id) && bv.x * sdir > (ownBall ? 7.0f : 6.0f)) {
         float gx = gk.pos.x;
         float tt = (gx - ball.pos.x) / bv.x;
+        float zc = ball.pos.z + bv.z * tt;
+        float yc = ball.pos.y + bv.y * tt - 0.5f * G * tt * tt;
+        float pt, pz, py;
+        if (predictCross(gx, pt, pz, py)) { tt = pt; zc = pz; yc = py; } else tt = -1;
         if (tt > 0.05f && tt < 1.6f) {
-            float zc = ball.pos.z + bv.z * tt;
-            float yc = ball.pos.y + bv.y * tt - 0.5f * G * tt * tt;
             // kale içine gidiyor mu?
             float tl = (own.x - ball.pos.x) / bv.x;
             float zl = ball.pos.z + bv.z * tl, yl = ball.pos.y + bv.y * tl - 0.5f * G * tl * tl;
+            if (predictCross(own.x, pt, pz, py)) { tl = pt; zl = pz; yl = py; }
             bool onTarget = std::fabs(zl) < GOAL_HW + 0.4f && yl < GOAL_H + 0.3f;
             float react = (0.20f - 0.10f * gk.info->a.gk) * ((userTeam >= 0 && t != userTeam) ? (1.3f - 0.6f * difficulty) : 1.0f);
-            if (onTarget && tt > react * 0.5f) {
+            if (onTarget && tt > react * 0.5f && tt < 0.62f + react) {
                 float dz = zc - gk.pos.y;
                 float err = rng.normal() * (0.20f + 0.35f * (1 - gk.info->a.gk));
                 if (std::fabs(dz) < 0.55f && yc < 1.9f) {
@@ -700,7 +751,7 @@ void Match::ballControl() {
         if (o.state == S_GKHOLD || o.state == S_THROWIN) return;
         float d = length(bp - o.pos);
         bool sprinting = length(o.vel) > o.maxSpeed() * 0.8f;
-        if (d > (sprinting ? 2.6f : 1.7f) || ball.pos.y > 0.9f) { ball.owner = -1; }
+        if (d > (sprinting ? 2.2f : 1.6f) || ball.pos.y > 0.9f) { ball.owner = -1; }
         else if (o.state == S_MOVE || o.state == S_SKILL || (o.state == S_KICK && !o.kickDone)) {
             vec2 f = dirFromAngle(o.facing);
             float sp = length(o.vel);
@@ -712,10 +763,15 @@ void Match::ballControl() {
             vec2 vh(ball.vel.x, ball.vel.z);
             if (sprinting && o.state == S_MOVE) {
                 // ileri vuruşlarla sürme
+                // depar: top 0.7-1.3 m önde, sık ve kısa dokunuşlarla (top kendi kendine gitmesin)
                 float ahead = dot(bp - o.pos, mv);
-                if (ahead < 0.75f) {
-                    vec2 push = o.vel * 1.22f + mv * 1.2f;
-                    vh = push + vec2(rng.normal(), rng.normal()) * (0.25f * (1.1f - o.info->a.dribble));
+                float side = cross(mv, bp - o.pos);
+                bool helped = assist && o.team == userTeam;
+                if (ahead < 0.62f) {
+                    vec2 push = o.vel * 1.08f + mv * (helped ? 0.55f : 0.75f) - vec2(-mv.y, mv.x) * side * 2.0f;
+                    vh = push + vec2(rng.normal(), rng.normal()) * ((helped ? 0.08f : 0.15f) * (1.1f - o.info->a.dribble));
+                } else if (ahead > 1.35f) {
+                    vh = vh * 0.92f;   // fazla açılan topu yavaşlat (oyuncu yetişsin)
                 }
             } else {
                 float k = 0.18f + 0.35f * o.info->a.dribble;
@@ -734,7 +790,8 @@ void Match::ballControl() {
                 float qd = length(bp - q.pos);
                 if (qd < 0.75f) {
                     float exposed = saturate((d - 0.45f) / 0.6f);
-                    float rate = (0.3f + 1.6f * exposed) * (0.5f + q.info->a.tackle) * (1.4f - o.info->a.dribble) * (o.skillT > 0 ? 0.25f : 1.0f) * (o.shieldT > 0 ? 0.3f : 1.0f);
+                    float rate = (0.15f + 1.1f * exposed) * (0.5f + q.info->a.tackle) * (1.4f - o.info->a.dribble) * (o.skillT > 0 ? 0.25f : 1.0f) * (o.shieldT > 0 ? 0.3f : 1.0f);
+                    if (assist && o.team == userTeam) rate *= 0.6f;
                     bool userDefender = userControls(q.id);
                     if (!userDefender && userTeam >= 0 && q.team != userTeam) rate *= 0.55f + 0.7f * difficulty;
                     if (rng.uniform() < rate * SIM_DT) {
@@ -743,7 +800,7 @@ void Match::ballControl() {
                         ball.vel = vec3(kv.x, 0.1f, kv.y);
                         ball.lastTouch = q.id; ball.lastTeam = q.team;
                         o.touchCooldown = 0.35f;
-                        stats[q.team].tackles++;
+                        stats[q.team].tackles++; q.ps.tackles++;
                         break;
                     }
                 }
@@ -784,7 +841,10 @@ void Match::ballControl() {
             return false;
         }
         if (p.team != offsideTeam) { offsideTeam = -1; for (bool& b : offsideFlag) b = false; }
-        if (prevTeam == p.team && ball.lastTouch >= 0 && ball.lastTouch != p.id && lastKicker == ball.lastTouch) stats[p.team].passesOk++;
+        if (prevTeam == p.team && ball.lastTouch >= 0 && ball.lastTouch != p.id && lastKicker == ball.lastTouch) {
+            stats[p.team].passesOk++; pl[ball.lastTouch].ps.passOk++;
+            assistFrom = ball.lastTouch; assistTo = p.id;
+        } else if (prevTeam != p.team) { assistFrom = assistTo = -1; }
         return true;
     };
     if (rel < limit) {
@@ -849,7 +909,7 @@ void Match::resolveTackle(Player& p, bool slide) {
             ball.owner = -1;
             ball.vel = vec3(kv.x, 0.15f, kv.y);
             ball.lastTouch = p.id; ball.lastTeam = p.team;
-            stats[p.team].tackles++;
+            stats[p.team].tackles++; p.ps.tackles++;
             if (ownerId >= 0) pl[ownerId].touchCooldown = 0.4f;
             if (slide && victim >= 0 && vd < 0.7f && rng.chance(0.35f)) { pl[victim].state = S_FALLEN; pl[victim].stT = 0; pl[victim].stDur = 1.0f; pl[victim].proc = P_FALLEN; pl[victim].procT = 0; }
             return;
@@ -874,7 +934,7 @@ void Match::resolveTackle(Player& p, bool slide) {
 
 void Match::foul(Player& off, Player& vic, float sev, vec2 at) {
     if (phase != PH_PLAY) return;
-    stats[off.team].fouls++;
+    stats[off.team].fouls++; off.ps.fouls++;
     vic.state = S_FALLEN; vic.stT = 0; vic.stDur = 1.4f; vic.proc = P_FALLEN; vic.procT = 0;
     events.push_back({MatchEvent::FOUL, off.team, off.id, sev, (float)minute()});
     // kart
@@ -922,6 +982,11 @@ void Match::goalScored(int team) {
     if (scorer < 0 || scorer >= NALL) scorer = -1;
     lastGoalScorer = scorer; lastGoalTeam = team;
     bool own = ball.lastTeam != team && ball.lastTouch >= 0 && ball.lastTouch < NALL;
+    if (scorer >= 0 && !own) {
+        pl[scorer].ps.goals++;
+        if (assistTo == scorer && assistFrom >= 0 && assistFrom != scorer && pl[assistFrom].team == team) pl[assistFrom].ps.assists++;
+    }
+    assistFrom = assistTo = -1;
     std::string nm = scorer >= 0 ? pl[scorer].info->shortName : (own ? pl[ball.lastTouch].info->shortName + " (k.k.)" : "Gol");
     timeline.push_back({gameSec, strf("%d' GOL %s: %s", minute(), teams[team]->shortName.c_str(), nm.c_str())});
     events.push_back({MatchEvent::GOAL, team, own ? ball.lastTouch : scorer, 0, (float)minute()});
@@ -1294,7 +1359,7 @@ int Match::passTarget(const Player& p, vec2 aim, bool through) const {
         if (ang > (help ? 1.25f : 0.95f)) continue;
         float s = -ang * 22.0f - dl * 0.12f;
         if (through) s += attX(p.team, q.pos) * 0.15f;
-        if (i == 0) s -= help ? 14 : 8;   // kaleciye yalnız açıkça geri yönde
+        if (i == 0) s -= help ? 9 : 8;   // kaleciye yalnız açıkça geri yönde
         if (s > bs) { bs = s; best = q.id; }
     }
     return best;
@@ -1305,6 +1370,10 @@ void Match::step(const UserInput* in) {
     events.clear();
     phaseT += SIM_DT;
     simTime += SIM_DT;
+    if (trainingMode) {   // antrenman: top dışarı çıkınca ya da golden sonra hemen yeniden başla
+        if (phase == PH_PLAY) trainIdle = 0;
+        else if ((trainIdle += SIM_DT) > (phase == PH_GOAL ? 2.2f : 0.9f)) resetTraining();
+    }
     dbgPhaseT[phase] += SIM_DT;
     autoSwitchCooldown -= SIM_DT;
     excitement = std::max(0.0f, excitement - SIM_DT * 0.12f);
@@ -1321,7 +1390,7 @@ void Match::step(const UserInput* in) {
     }
     switch (phase) {
     case PH_INTRO:
-        if (phaseT > 0.1f) { phase = PH_KICKOFF; phaseT = 0; }
+        if (phaseT > introLen) { phase = PH_KICKOFF; phaseT = 0; }
         break;
     case PH_KICKOFF:
         if (phaseT > 1.2f) {
@@ -1400,7 +1469,7 @@ void Match::step(const UserInput* in) {
         if (own >= 0 && pl[own].team == userTeam) controlled = own;
         else if (own >= 0 || ball.lastTeam != userTeam) {
             int c = controlled;
-            vec2 bp = xz(ball.pos) + vec2(ball.vel.x, ball.vel.z) * 0.4f;
+            vec2 bp = xz(ball.pos) + vec2(ball.vel.x, ball.vel.z) * 0.6f;
             int best = -1; float bs = 1e9f;
             for (int i = 1; i < NPL; i++) {
                 Player& q = pl[userTeam * NPL + i];
@@ -1410,7 +1479,9 @@ void Match::step(const UserInput* in) {
             }
             if (best >= 0 && c >= 0 && best != c) {
                 float dc = length(pl[c].pos - bp);
-                if (dc > bs + 6.0f && (!in || (!in->passDown && !in->shootDown))) { controlled = best; autoSwitchCooldown = 1.0f; }
+                bool idle = !in || length(in->move) < 0.25f;
+                float margin = idle ? 1.0f : 3.0f;
+                if (dc > bs + margin && (!in || (!in->passDown && !in->shootDown))) { controlled = best; autoSwitchCooldown = 0.45f; }
             } else if (c < 0) controlled = best;
         }
     }

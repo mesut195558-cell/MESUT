@@ -3,11 +3,21 @@
 Telefon için yazılmış, tarayıcı veya WebView kullanmayan yerel bir futbol oyunu. Kendi motoru var:
 C++17, OpenGL ES 3.0, Android NativeActivity (Java kodu yok), AAudio ses, JNI üzerinden HTTPS.
 
-## Durum (kilometre taşı 1 — sürüm 1.3)
+## Durum (kilometre taşı 2 — sürüm 1.4)
 
 Çalışan ve masaüstü test aracında denenmiş olanlar:
 
-- 11'e 11 Hızlı Maç ve Antrenman modu
+- 11'e 11 Hızlı Maç, Antrenman, **Turnuva** ve **Kariyer** modları
+- Turnuva: seçilen ligden 8 takımlı eleme kupası (çeyrek final, yarı final, final; beraberlikte penaltı).
+  Maçı oynayabilir ya da simüle edebilirsin; diğer maçlar takım güçlerine göre simüle edilir.
+- Kariyer: takımınla tam lig sezonu (en çok 20 takım, iç saha + deplasman), puan tablosu, şampiyonluk,
+  yeni sezon. Turnuva ve kariyer telefonda kaydedilir, kaldığın yerden sürer.
+- Kadro ekranı ve oyuncu kartları: genel reyting, mevki, HIZ/ŞUT/PAS/DRİ/DEF/FİZ (kalecide
+  REF/ÇEV/PAS/KON/POZ/FİZ), altın/gümüş/bronz kartlar. İki karta dokunarak ilk 11'i değiştirirsin;
+  dizilişin kaydedilir ve maçta kullanılır.
+- Yayın açılışı: stadyum üstü tur, oyuncuların önünden alçak çekim, kale arkasından vinç (dokun: atla).
+- Maç sonu oyuncu notları (3.0–10.0) ve maçın oyuncusu; oyuncu başına gol, asist, şut, pas,
+  top kapma, kurtarış sayılır.
 - Projektörlü gece stadyumu: iki katlı tribün, çatı, LED reklam panoları, hareketli seyirci,
   biçilmiş çim deseni, saha çizgileri, file dalgalanması, 4 ışıktan gölge
 - Gerçekçi oyuncular: MakeHuman (CC0) gövdesi, formalar (düz, çubuklu, yatay, yarım, kuşak),
@@ -44,8 +54,7 @@ C++17, OpenGL ES 3.0, Android NativeActivity (Java kodu yok), AAudio ses, JNI ü
 - Maç öncesi stadyum girişi, skor tabelası ve saat, gol tekrarı (iki sinematik açı),
   maç sonu istatistikleri, ayarlar (zorluk, devre süresi, kamera, ses, titreşim)
 
-Henüz yapılmadı (kilometre taşı 2): **Turnuva** ve **Kariyer** modları. Menüde "Sonraki aşamada"
-diye görünürler. Proje bunlar bitmeden tamamlanmış sayılmaz.
+Yapay zekâ maçı ortalaması (masaüstü test, 6 maç): 2.7 gol, 13 şut, 4.8 kaleci kurtarışı.
 
 Bilinen sınırlar:
 
@@ -72,7 +81,7 @@ unzip saha3d-kaynak.zip && cd saha3d && python3 tools/build_apk.py
 
 Betik şunları yapar: Google'ın paket listesinden en yeni kararlı NDK, build-tools ve platform
 paketini seçer, SHA-1 ile doğrulayarak indirir, `libmain.so`'yu arm64-v8a için derler,
-bağımlılıkları denetler, aapt2 ile paketler, hizalar ve imzalar. Çıktı: `out/Saha3D-1.3.apk`.
+bağımlılıkları denetler, aapt2 ile paketler, hizalar ve imzalar. Çıktı: `out/Saha3D-1.4.apk`.
 
 GitHub ile: `saha3d` dalına yapılan her gönderimde GitHub Actions APK'yı derler; sonuç
 (APK, `build.log`, `DURUM.txt`) `saha3d-apk` dalına konur.

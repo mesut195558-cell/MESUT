@@ -4,6 +4,7 @@
 #include "scene.h"
 #include "audio.h"
 #include "data.h"
+#include "comp.h"
 #include "../gfx/post.h"
 #include <memory>
 
@@ -12,7 +13,7 @@ enum Key {
     KEY_ENTER, KEY_ESC, KEY_P, PAD_A, PAD_B, PAD_X, PAD_Y, PAD_LB, PAD_RB, PAD_LT, PAD_RT, PAD_START, PAD_SELECT, KEY_COUNT
 };
 
-enum Screen { SC_MENU, SC_SELECT, SC_PREMATCH, SC_MATCH, SC_HALFTIME, SC_FULLTIME, SC_SETTINGS };
+enum Screen { SC_MENU, SC_SELECT, SC_PREMATCH, SC_MATCH, SC_HALFTIME, SC_FULLTIME, SC_SETTINGS, SC_SQUAD, SC_COMP };
 
 struct Settings {
     int camZoom = 1;        // eski
@@ -50,6 +51,11 @@ public:
     Match* debugMatch() { return match.get(); }
     Screen debugScreen() const { return screen; }
     void debugCam(int m) { set.camMode = m; cam.mode = m; }
+    void debugSquad(int side) { squadSide = side; squadSel = -1; squadBack = SC_SELECT; squadLoaded = false; goTo(SC_SQUAD); }
+    void debugComp(int type) { startComp(type); goTo(SC_COMP); }
+    void debugCompSim() { compPlay(true); }
+    Competition& debugCompRef() { return comp; }
+    TeamInfo* debugTeam(int side) { return const_cast<TeamInfo*>(teamFor(side)); }
     int debugCamMode() const { return set.camMode; }
 private:
     Renderer r;
@@ -122,6 +128,25 @@ private:
     void crest(Rect r, const TeamInfo* t, int64_t id, const std::string& name, const std::string& url, vec3 col);
     bool teamReady(int side);
     const TeamInfo* teamFor(int side);
+    // kadro ve oyuncu kartları
+    int squadSide = 0, squadSel = -1; Screen squadBack = SC_SELECT; float squadScroll = 0, squadScroll0 = 0; int squadDragId = -1; bool squadLoaded = false;
+    void drawSquad();
+    void playerCard(Rect rc, const PlayerInfo& p, bool selected, bool starter);
+    // turnuva / kariyer
+    Competition comp; Rng compRng{12345}; bool compMatch = false; int compFix = -1;
+    void startComp(int type);
+    void saveComp();
+    bool loadComp(int type);
+    void drawComp();
+    void compPlay(bool simulateOnly);
+    void compAfterMatch();
+    // kadro kalıcılığı, açılış, notlar
+    std::string lineupKey(int side);
+    void saveLineup(int side);
+    void applyLineup(int side);
+    bool inIntro() const { return match && match->phase == PH_INTRO && match->introLen > 1.0f; }
+    void drawIntro();
+    void drawRatings(float x, float y, float w, bool fin);
     void startMatch(bool trainingMode);
     void stepMatch(float dt);
     void handleEvents();

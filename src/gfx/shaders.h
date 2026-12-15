@@ -71,13 +71,14 @@ void main(){
   vec3 g1=texture(uGrass,p*0.31).rgb, g2=texture(uGrass,p*0.047+vec2(0.37,0.11)).rgb;
   vec3 alb=mix(g1,g2,0.42);
   alb*=alb*1.6;
+  alb=mix(vec3(dot(alb,vec3(0.30,0.59,0.11))),alb,0.84)*vec3(0.85,0.89,0.80);   // yayın tonu: daha doğal, koyu çim
   vec4 vr=texture(uVar,(p+vec2(64.5,44.5))/vec2(129.0,89.0));
   vec3 v=normalize(uEye-vW);
   // biçme şeritleri: bakış yönüne göre parlaklık değişir
   float band=mod(floor((p.x+52.5)/5.25),2.0)*2.0-1.0;
   vec2 vd=normalize(v.xz+vec2(1e-4));
   float inStripe=step(abs(p.x),55.5)*step(abs(p.y),37.0);
-  float stripe=band*(0.055+0.035*vd.x)*inStripe;
+  float stripe=band*(0.11+0.05*vd.x)*inStripe;
   alb*=(1.0+stripe)*(0.86+0.28*vr.r);
   // yıpranma: toprak tonu
   vec3 dirt=vec3(0.062,0.058,0.040);

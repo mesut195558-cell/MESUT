@@ -143,7 +143,18 @@ static bool teamFromJson(const Json& j, TeamInfo& t) {
         p.rating = (float)q["rating"].num(65); p.heightM = (float)q["h"].num(1.8); p.age = (int)q["age"].num(26); p.sourceId = q["id"].i64();
         t.squad.push_back(p);
     }
-    return t.squad.size() >= 11;
+    if (t.squad.size() < 11) return false;
+    // önbellekten gelen oyuncuların rol ve niteliklerini yeniden türet (ilk yüklemeyle aynı tohum)
+    Slot slots[11];
+    formationSlots(t.formation, slots);
+    for (size_t i = 0; i < t.squad.size(); i++) {
+        PlayerInfo& p = t.squad[i];
+        if (i < 11) p.role = i == 0 ? R_GK : slots[i].role;
+        else p.role = p.pos == 'G' ? R_GK : p.pos == 'D' ? R_CB : p.pos == 'F' ? R_ST : R_CM;
+        if (p.shortName.empty()) { size_t sp = p.name.rfind(' '); p.shortName = sp == std::string::npos ? p.name : p.name.substr(sp + 1); }
+        derivePlayer(p, (uint32_t)(p.sourceId ? p.sourceId : (int64_t)std::hash<std::string>()(p.name)));
+    }
+    return true;
 }
 
 void DataManager::loadTeam(const TeamRef& t, bool force) {

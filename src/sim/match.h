@@ -44,6 +44,7 @@ struct Player {
     float runT = 0;                      // savunma arkasına koşu süresi (s)
     float shieldT = 0;                   // top koruma (kalan süre)
     int yellow = 0; bool sentOff = false;
+    struct PStat { int goals = 0, assists = 0, shots = 0, passes = 0, passOk = 0, tackles = 0, saves = 0, fouls = 0; } ps;
     // kaleci
     vec3 diveTarget; float diveSide = 0, diveHeight = 0; bool saveDone = false;
     // animasyon
@@ -128,6 +129,8 @@ public:
     // ofsayt anlık görüntüsü
     bool offsideFlag[NALL] = {}; int offsideTeam = -1;
     int lastKicker = -1;
+    int assistFrom = -1, assistTo = -1;
+    float introLen = 0.1f;   // yayın açılışı süresi (sn)
     int lastGoalScorer = -1; int lastGoalTeam = -1;
     // tekrar arabelleği
     std::deque<ReplayFrame> replay; float replayAcc = 0; int goalReplayFrames = 0;
@@ -144,7 +147,9 @@ public:
     bool playing() const { return phase == PH_PLAY; }
     int nearestToBall(int team, bool excludeGK = false) const;
     float secondLastDefenderX(int defTeam) const;  // savunan takımın son ikinci oyuncusunun hücum yönüne göre konumu
-    float lineReadErr(const Player& p) const;      // oyuncunun ofsayt çizgisini okuma hatası (m; + = çizgiyi daha ileride sanır)
+    float lineReadErr(const Player& p) const;
+    float trainIdle = 0;
+    void resetTraining();      // oyuncunun ofsayt çizgisini okuma hatası (m; + = çizgiyi daha ileride sanır)
     void beginRestart(Restart r, int team, vec2 at, bool whistle = true);
     void doKick(Player& p);
     void requestKick(Player& p, const KickReq& k);
@@ -174,6 +179,7 @@ private:
     void recordReplay();
     void updateAnimation(Player& p, float dt);
     void stepGK(Player& gk);
+    bool predictCross(float gx, float& tt, float& zc, float& yc) const;   // topun x = gx düzlemini geçişi (sürtünme, falso dahil)
     void setPiecePositions();
     void endHalf();
     float teamShapeX[2] = {0, 0};

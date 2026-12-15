@@ -254,8 +254,8 @@ void Match::aiCarrier(Player& p) {
     float xgv = xg(x, z);
     float pressF = saturate(1.0f - pressDist / 4.0f);
     {
-        float s = xgv * 2.4f - 0.08f - pressF * 0.05f;
-        if (x > HL - 32 && s > bestS) {
+        float s = xgv * 5.2f - 0.05f - pressF * 0.04f + 0.05f * p.info->a.shoot;
+        if (x > HL - 35 && s > bestS) {
             const Player& gk = pl[(1 - t) * NPL];
             float gz = gk.pos.y * dir[t];
             float side = gz > 0.4f ? -1.0f : (gz < -0.4f ? 1.0f : (rng.chance(0.5f) ? 1.0f : -1.0f));
