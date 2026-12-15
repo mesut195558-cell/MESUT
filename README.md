@@ -1,0 +1,121 @@
+# Saha 3D — Android futbol oyunu (yerel C++ / OpenGL ES 3)
+
+Telefon için yazılmış, tarayıcı veya WebView kullanmayan yerel bir futbol oyunu. Kendi motoru var:
+C++17, OpenGL ES 3.0, Android NativeActivity (Java kodu yok), AAudio ses, JNI üzerinden HTTPS.
+
+## Durum (kilometre taşı 1 — sürüm 1.0)
+
+Çalışan ve masaüstü test aracında denenmiş olanlar:
+
+- 11'e 11 Hızlı Maç ve Antrenman modu
+- Projektörlü gece stadyumu: iki katlı tribün, çatı, LED reklam panoları, hareketli seyirci,
+  biçilmiş çim deseni, saha çizgileri, file dalgalanması, 4 ışıktan gölge
+- Gerçekçi oyuncular: MakeHuman (CC0) gövdesi, formalar (düz, çubuklu, yatay, yarım, kuşak),
+  sırt ve şort numaraları, 3 ayrıntı düzeyi
+- Hareket yakalama animasyonları (CMU): yürüme, koşu, depar, geri geri koşu, şut, pas, çalım
+- Fizik: hava direnci, falso (Magnus), sekme, direk ve üst direk, ağ
+- Kurallar: taç, korner, aut, serbest vuruş (baraj), penaltı, endirekt, ofsayt, faul,
+  sarı ve kırmızı kart, uzatma dakikaları, devre arası
+- Yapay zekâ: diziliş, alan savunması, pres, boşa koşu, pas seçenekleri, kaleci (çıkış,
+  plonjon, yakalama, çelme), duran top organizasyonu
+- Kontroller: ekran joystick'i ve tuşları, oyun kolu, klavye; oyuncu değiştirme
+- SStats verisi: lig ve takım listesi, son maç kadrosu ve dizilişi, Glicko güç puanı,
+  oyuncu boy ve yaşları, takım logoları (logodan forma rengi). İnternet yoksa yerleşik 8 takım.
+- Maç öncesi stadyum girişi, skor tabelası ve saat, gol tekrarı (iki sinematik açı),
+  maç sonu istatistikleri, ayarlar (zorluk, devre süresi, kamera, ses, titreşim)
+
+Henüz yapılmadı (kilometre taşı 2): **Turnuva** ve **Kariyer** modları. Menüde "Sonraki aşamada"
+diye görünürler. Proje bunlar bitmeden tamamlanmış sayılmaz.
+
+Bilinen sınırlar:
+
+- APK henüz telefonda denenmedi. Android katmanı derleyici denetiminden geçti ama gerçek cihaz
+  testi APK derlendikten sonra yapılacak.
+- SStats bağlantısı sahte (yerel) verilerle test edildi; canlı API ile ilk deneme telefonda olacak.
+- Yapay zekâ maçlarında ofsayt seyrek çıkıyor (maç başına ~0.1–0.2). Kural doğru işliyor;
+  oyuncu çizgideki forvete pas atarsa ofsayt çalınır.
+
+## APK nasıl derlenir
+
+Bu oturumda Android araçlarının adresi (dl.google.com) kapalıydı, bu yüzden APK burada üretilemedi.
+Derleme betiği hazır ve resmi Google paketlerini kullanıyor.
+
+1. Claude ayarlarındaki ağ erişimi bölümünde `dl.google.com` alan adına izin ver.
+   (Ayarın yeri web ve mobil uygulamada farklı olabilir.)
+2. Yeni bir sohbet aç, `saha3d-kaynak.zip` dosyasını yükle ve şunu yaz:
+   "Saha 3D APK'yı derle ve bana gönder."
+3. Claude'un çalıştıracağı komut:
+
+```
+unzip saha3d-kaynak.zip && cd saha3d && python3 tools/build_apk.py
+```
+
+Betik şunları yapar: Google'ın paket listesinden en yeni kararlı NDK, build-tools ve platform
+paketini seçer, SHA-1 ile doğrulayarak indirir, `libmain.so`'yu arm64-v8a için derler,
+bağımlılıkları denetler, aapt2 ile paketler, hizalar ve imzalar. Çıktı: `out/Saha3D-1.0.apk`.
+
+GitHub ile: `saha3d` dalına yapılan her gönderimde GitHub Actions APK'yı derler; sonuç
+(APK, `build.log`, `DURUM.txt`) `saha3d-apk` dalına konur.
+
+İmza anahtarı `android/saha3d.keystore` içinde (şifre: `saha3dmesut`). Sonraki sürümlerin
+telefona güncelleme olarak kurulabilmesi için bu dosyayı saklayın.
+
+## Telefona kurulum (Poco X7 Pro)
+
+1. APK dosyasını indir.
+2. Dosya yöneticisinden aç; istenirse "bilinmeyen kaynaklardan yükleme" iznini ver.
+3. Saha 3D'yi aç. İlk açılışta lig ve takım verisi SStats'tan indirilir ve önbelleğe alınır.
+
+## Kontroller
+
+| Eylem | Dokunmatik | Oyun kolu | Klavye |
+|---|---|---|---|
+| Hareket | Sol yarıda serbest joystick | Sol çubuk / yön tuşları | Ok tuşları |
+| Pas / pres | PAS | A | S |
+| Ara pas / 2. oyuncu pres | ARA PAS | Y | W |
+| Orta / havadan | ORTA | X | A |
+| Şut / kayarak müdahale | ŞUT | B | D |
+| Depar | DEPAR | RT | E veya Shift |
+| Çalım / oyuncu değiştir | ÇALIM | RB / LB | Z / Q |
+| Duraklat | II | Start | Esc veya P |
+
+Tuşa basılı tutma süresi pas ve şut gücünü belirler.
+
+## Klasörler
+
+```
+src/core      matematik, JSON, ortak yardımcılar
+src/gfx       OpenGL ES çizim: gölgelendiriciler, stadyum, oyuncular, arayüz, yazı tipleri
+src/world     stadyum geometrisi, iskelet ve animasyon
+src/sim       maç simülasyonu (fizik, kurallar, yapay zekâ)
+src/game      uygulama akışı, ekranlar, kamera, ses, SStats veri yöneticisi, takımlar
+src/platform  android_main.cpp (telefon), desktop.cpp (test aracı)
+assets        oyuncu modeli, animasyonlar, sesler, yazı tipleri
+android       manifest, simgeler, tema, imza anahtarı
+tools         build_apk.py (APK), make_icon.py, model/animasyon/ses üretim betikleri
+tests         masaüstü testleri, sahte SStats verisi, NDK sözdizimi denetim başlıkları
+```
+
+## Geliştirici notları
+
+Masaüstü test aracı (Linux, Mesa EGL, ekransız):
+
+```
+./build_desktop.sh
+SAHA_MOCK=tests/mock ./build/saha_desktop ui2 out/ui      # ekran akışı görüntüleri
+./build/saha_desktop sim 10 300                            # 10 YZ maçı, istatistik özeti
+./build/saha_desktop match out/mac.png 1                   # tek maç karesi
+```
+
+- Simülasyon sabit 60 Hz; Android'de ekran 60 Hz'e çekilir, çizim yüzeyi en fazla 1080 satır.
+- SStats: `https://api.sstats.net` (yedek `eu.api.sstats.net`), anahtar `src/game/app.cpp` içinde.
+- `tools/mh_body.py` ve `tools/bvh_clips.py` MakeHuman ve CMU verisinden `assets/*.bin`
+  üretir; çıktılar pakette hazır olduğu için APK için gerekmez.
+
+## Lisanslar
+
+- Oyuncu modeli: MakeHuman temel ağı ve hedefleri (CC0)
+- Animasyonlar: CMU Graphics Lab Motion Capture Database (serbest kullanım)
+- Yazı tipleri: Barlow Condensed (SIL Open Font License, `assets/FONT_LICENSE_OFL.txt`)
+- stb_image, stb_truetype, stb_image_write (kamu malı / MIT)
+- Takım logoları ve verileri oyun sırasında SStats'tan indirilir, pakete konmaz; hakları sahiplerine aittir.

@@ -1,0 +1,52 @@
+name: Saha 3D APK
+
+on:
+  push:
+    branches: [saha3d]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: saha3d-apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: APK derle
+        run: |
+          set -o pipefail
+          python3 tools/build_apk.py --jobs 4 2>&1 | tee build.log
+
+      - name: Sonucu saha3d-apk dalına koy
+        if: always()
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATUS: ${{ job.status }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/sonuc"
+          cp build.log "$RUNNER_TEMP/sonuc/" 2>/dev/null || true
+          cp out/Saha3D-*.apk "$RUNNER_TEMP/sonuc/" 2>/dev/null || true
+          printf '%s %s\n' "$STATUS" "$GITHUB_SHA" > "$RUNNER_TEMP/sonuc/DURUM.txt"
+          cd "$RUNNER_TEMP/sonuc"
+          git init -q -b saha3d-apk
+          git add -A
+          git -c user.name="github-actions" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "APK ${GITHUB_SHA::7} ($STATUS)"
+          git push -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" saha3d-apk
+
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: Saha3D-apk
+          path: out/*.apk

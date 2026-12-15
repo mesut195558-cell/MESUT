@@ -1,0 +1,294 @@
+// Masaüstü testleri: sahneleri çizip PNG kaydeder, simülasyon testlerini koşar
+#include "../src/gfx/renderer.h"
+#include "../src/platform/platform.h"
+#include "../src/gfx/actors.h"
+#include "../src/sim/pitch.h"
+#include "../src/world/anim.h"
+#include "../src/sim/match.h"
+#include "../src/game/teams.h"
+#include "../src/game/scene.h"
+#include "../src/game/app.h"
+#include <cmath>
+struct Offscreen;
+void offBind(Offscreen*); void offSave(Offscreen*, const std::string&);
+
+static void shotStadium(Offscreen* (*makeOff)(int, int), const std::string& outDir) {
+    int W = 1280, H = 576;
+    Offscreen* off = makeOff(W, H);
+    std::vector<uint8_t> ttf; plat::readAsset("font_display.ttf", ttf);
+    Renderer r;
+    if (!r.init(7, ttf)) { LOGI("renderer init başarısız"); return; }
+    r.setTeamColors({0.85f, 0.08f, 0.10f}, {0.95f, 0.85f, 0.10f}, {0.10f, 0.25f, 0.75f}, {0.95f, 0.95f, 0.95f});
+    struct View { const char* name; vec3 eye, target; float fov; };
+    View views[] = {
+        {"tv", {0, 20, -61}, {0, 0, 4}, 24},
+        {"tv_goal", {-25, 20, -61}, {-38, 0, 2}, 24},
+        {"behind_goal", {-70, 9, 0}, {0, 0, 0}, 45},
+        {"overview", {-95, 70, -95}, {0, 0, 0}, 50},
+        {"low_side", {10, 1.7f, -30}, {20, 3, 10}, 55},
+    };
+    vec4 rip[2] = {vec4(0, 0, 0, 0), vec4(0, 0, 0, 0)};
+    float rt[2] = {10, 10};
+    for (auto& v : views) {
+        Camera c; c.eye = v.eye; c.target = v.target; c.fovy = v.fov * DEG; c.update((float)W / H);
+        offBind(off);
+        r.begin(W, H, c, 12.0f);
+        r.drawWorld(0.2f, rip, rt);
+        r.drawGlows();
+        gfx::checkGL(v.name);
+        offSave(off, outDir + "/stadium_" + v.name + ".png");
+        LOGI("kaydedildi: %s", v.name);
+    }
+}
+
+static void shotPlayers(Offscreen* (*makeOff)(int, int), const std::string& outDir) {
+    int W = 1280, H = 576;
+    Offscreen* off = makeOff(W, H);
+    std::vector<uint8_t> ttf, ttf2; plat::readAsset("font_display.ttf", ttf); plat::readAsset("font_ui.ttf", ttf2);
+    Renderer r; if (!r.init(7, ttf)) return;
+    ActorRenderer ar; if (!ar.init(ttf2)) { LOGI("actor init başarısız"); return; }
+    Appearance looks[4];
+    looks[0].shirt = {0.85f, 0.08f, 0.10f}; looks[0].shirt2 = {0.95f, 0.85f, 0.1f}; looks[0].shorts = {0.95f, 0.95f, 0.95f}; looks[0].socks = looks[0].shirt; looks[0].number = 10; looks[0].style = 1;
+    looks[1] = looks[0]; looks[1].number = 7; looks[1].skin = {0.45f, 0.30f, 0.21f}; looks[1].style = 0;
+    looks[2].shirt = {0.1f, 0.25f, 0.75f}; looks[2].shirt2 = {1, 1, 1}; looks[2].shorts = {0.1f, 0.15f, 0.4f}; looks[2].socks = {1, 1, 1}; looks[2].number = 4; looks[2].style = 2; looks[2].hair = {0.45f, 0.3f, 0.15f};
+    looks[3] = looks[2]; looks[3].number = 23; looks[3].style = 4; looks[3].boots = {0.95f, 0.4f, 0.05f};
+    std::vector<ActorDraw> actors(4);
+    float yaws[4] = {0, PI, 0.6f, -2.4f};
+    for (int i = 0; i < 4; i++) {
+        Pose p; p.identity();
+        vec3 pos(-3.0f + i * 2.0f, 0, 0);
+        computeSkin(ar.asset.skel, p, pos, yaws[i], 1.0f, 1.0f, actors[i].bones, nullptr);
+        actors[i].look = &looks[i]; actors[i].lod = 0; actors[i].pos = pos;
+    }
+    actors[0].select = 1;
+    BallDraw ball; ball.pos = vec3(0.5f, pitch::BALL_R, 1.2f);
+    struct V { const char* n; vec3 e, t; float fov; int lod; } views[] = {
+        {"close", {0, 1.4f, 6.5f}, {0, 1.0f, 0}, 40, 0}, {"back", {0, 1.6f, -5.5f}, {0, 1.1f, 0}, 40, 0},
+        {"tv", {0, 20, 61}, {0, 0, -4}, 24, 1}, {"mid", {0, 7, 18}, {0, 1, 0}, 30, 1}};
+    vec4 rip[2]; float rt[2] = {10, 10};
+    for (auto& v : views) {
+        Camera c; c.eye = v.e; c.target = v.t; c.fovy = v.fov * DEG; c.update((float)W / H);
+        for (auto& a : actors) a.lod = v.lod;
+        offBind(off);
+        r.begin(W, H, c, 3.0f);
+        r.drawWorld(0.1f, rip, rt);
+        ar.drawShadows(r, actors, &ball);
+        ar.drawMarker(r, actors[0].pos, 0.9f, 1.57f, vec4(1.0f, 0.85f, 0.2f, 0.9f), 1.0f);
+        ar.drawActors(r, actors);
+        ar.drawBall(r, ball);
+        r.drawGlows();
+        gfx::checkGL(v.n);
+        offSave(off, outDir + "/players_" + v.n + ".png");
+    }
+}
+
+// Her klipten 6 an: animasyon aktarımının görsel kontrolü
+static void shotAnims(Offscreen* (*makeOff)(int, int), const std::string& outDir) {
+    int W = 1280, H = 576;
+    Offscreen* off = makeOff(W, H);
+    std::vector<uint8_t> ttf, ttf2; plat::readAsset("font_display.ttf", ttf); plat::readAsset("font_ui.ttf", ttf2);
+    Renderer r; if (!r.init(7, ttf)) return;
+    ActorRenderer ar; if (!ar.init(ttf2)) return;
+    AnimLib lib; if (!lib.load(ar.asset.skel)) return;
+    Appearance look; look.shirt = {0.85f, 0.08f, 0.10f}; look.shirt2 = {1, 1, 1}; look.shorts = {1, 1, 1}; look.socks = look.shirt;
+    vec4 rip[2]; float rt[2] = {10, 10};
+    for (size_t ci = 0; ci < lib.clips.size(); ci++) {
+        const Clip& c = lib.clips[ci];
+        std::vector<ActorDraw> actors(6);
+        for (int i = 0; i < 6; i++) {
+            Pose p; c.sample(c.duration() * i / 6.0f, p);
+            vec3 pos(-6.25f + i * 2.5f, 0, 0);
+            computeSkin(ar.asset.skel, p, pos, PI * 0.5f, 1.0f, 1.0f, actors[i].bones, nullptr);
+            actors[i].look = &look; actors[i].lod = 0; actors[i].pos = pos;
+        }
+        Camera cam; cam.eye = vec3(0, 1.3f, 11.0f); cam.target = vec3(0, 0.9f, 0); cam.fovy = 42 * DEG; cam.update((float)W / H);
+        offBind(off);
+        r.begin(W, H, cam, 3.0f);
+        r.drawWorld(0.1f, rip, rt);
+        ar.drawShadows(r, actors, nullptr);
+        ar.drawActors(r, actors);
+        offSave(off, outDir + "/anim_" + c.name + ".png");
+    }
+    // yan görünüm: koşu ve şut
+    for (const char* nm : {"sprint", "kick_shot_R"}) {
+        int ci = 0; for (size_t i = 0; i < lib.clips.size(); i++) if (lib.clips[i].name == nm) ci = (int)i;
+        const Clip& c = lib.clips[ci];
+        std::vector<ActorDraw> actors(6);
+        for (int i = 0; i < 6; i++) {
+            Pose p; c.sample(c.duration() * i / 6.0f, p);
+            vec3 pos(-6.25f + i * 2.5f, 0, 0);
+            computeSkin(ar.asset.skel, p, pos, 0.0f, 1.0f, 1.0f, actors[i].bones, nullptr);
+            actors[i].look = &look; actors[i].lod = 0; actors[i].pos = pos;
+        }
+        Camera cam; cam.eye = vec3(0, 1.3f, 11.0f); cam.target = vec3(0, 0.9f, 0); cam.fovy = 42 * DEG; cam.update((float)W / H);
+        offBind(off); r.begin(W, H, cam, 3.0f); r.drawWorld(0.1f, rip, rt); ar.drawShadows(r, actors, nullptr); ar.drawActors(r, actors);
+        offSave(off, outDir + "/animside_" + nm + ".png");
+    }
+}
+
+// Başsız YZ-YZ maçları: skor ve istatistik makul mü, NaN/sınır dışı var mı
+static void simMatches(int n, float halfLen) {
+    Skeleton sk; if (!loadSkeleton(sk)) { LOGI("iskelet yok"); return; }
+    AnimLib lib; if (!lib.load(sk)) return;
+    auto teams = builtinTeams();
+    int totG = 0, totS = 0, totOT = 0, totF = 0, totC = 0, totO = 0, totP = 0, totPO = 0, totY = 0, totR = 0, totSv = 0;
+    for (int m = 0; m < n; m++) {
+        TeamInfo h = teams[(m * 2) % teams.size()], a = teams[(m * 2 + 1) % teams.size()];
+        applyKits(h, false, nullptr); applyKits(a, true, &h);
+        Match* mt = new Match();
+        mt->anim = &lib; mt->skel = &sk;
+        mt->init(&h, &a, -1, halfLen, 1000 + m);
+        int steps = 0, bad = 0, restarts[8] = {0};
+        while (mt->phase != PH_FULLTIME && steps < 60 * 60 * 30) {
+            mt->step(nullptr);
+            if (mt->phase == PH_HALFTIME && mt->phaseT > 0.5f) { mt->phase = PH_KICKOFF; mt->phaseT = 0; }
+            for (auto& e : mt->events) if (e.kind == MatchEvent::WHISTLE && e.strength < 8) restarts[(int)e.strength]++;
+            steps++;
+            vec3 b = mt->ball.pos;
+            if (!std::isfinite(b.x) || !std::isfinite(b.y) || std::fabs(b.x) > 70 || std::fabs(b.z) > 50) { bad++; if (bad < 3) LOGI("top sınır dışı/NaN: %.1f %.1f %.1f faz %d", b.x, b.y, b.z, mt->phase); }
+        }
+        auto& s0 = mt->stats[0]; auto& s1 = mt->stats[1];
+        LOGI("%-22s %d-%d %-22s | şut %d/%d isabet %d/%d pas %d/%d %d/%d faul %d/%d korner %d/%d ofs %d/%d kart %d+%d top %%%.0f | aut %d taç %d serbest %d pen %d gk %d | kurt %d/%d",
+             h.name.c_str(), mt->score[0], mt->score[1], a.name.c_str(), s0.shots, s1.shots, s0.onTarget, s1.onTarget, s0.passesOk, s0.passes, s1.passesOk, s1.passes,
+             s0.fouls, s1.fouls, s0.corners, s1.corners, s0.offsides, s1.offsides, s0.yellows + s1.yellows, s0.reds + s1.reds, s0.possession * 100,
+             restarts[RS_CORNER], restarts[RS_THROWIN], restarts[RS_FREEKICK], restarts[RS_PENALTY], restarts[RS_GOALKICK], s0.saves, s1.saves);
+        LOGI("   vuruş: pas %d ara %d lob %d orta %d şut %d uzak %d kafa %d taç %d kl-at %d kl-vur %d pen %d | top değişimi %d | faz sn: oyun %.0f dur %.0f duran %.0f gol %.0f",
+             mt->dbgKicks[K_PASS], mt->dbgKicks[K_THROUGH], mt->dbgKicks[K_LOB], mt->dbgKicks[K_CROSS], mt->dbgKicks[K_SHOT], mt->dbgKicks[K_CLEAR], mt->dbgKicks[K_HEADER],
+             mt->dbgKicks[K_THROW], mt->dbgKicks[K_GKTHROW], mt->dbgKicks[K_GKKICK], mt->dbgKicks[K_PENALTY], mt->dbgPossChanges, mt->dbgPhaseT[PH_PLAY], mt->dbgPhaseT[PH_STOPPED], mt->dbgPhaseT[PH_SETPIECE], mt->dbgPhaseT[PH_GOAL]);
+        printf("   ara pas alıcı-çizgi: <-6:%d <-3:%d <-1:%d <0:%d <0.15:%d ofsayt-konum:%d | koşu denemesi %d koşu %d aday %d\n", mt->dbgThroughRel[0], mt->dbgThroughRel[1], mt->dbgThroughRel[2], mt->dbgThroughRel[3], mt->dbgThroughRel[4], mt->dbgThroughRel[5], mt->dbgRunTry, mt->dbgRuns, mt->dbgRunCand);
+        {
+            const char* rn[7] = {"başlama", "taç", "korner", "aut", "serbest", "penaltı", "endirekt"};
+            std::string o = "   duran top ort sn:";
+            for (int r = 0; r < 7; r++) if (mt->dbgSetN[r]) o += strf(" %s %d×%.1f", rn[r], mt->dbgSetN[r], mt->dbgSetT[r] / mt->dbgSetN[r]);
+            o += strf(" | faul kaynağı ayakta %d kayarak %d", mt->dbgFoulSrc[0], mt->dbgFoulSrc[1]);
+            LOGI("%s", o.c_str());
+        }
+        totG += mt->score[0] + mt->score[1]; totS += s0.shots + s1.shots; totOT += s0.onTarget + s1.onTarget; totF += s0.fouls + s1.fouls;
+        totC += s0.corners + s1.corners; totO += s0.offsides + s1.offsides; totP += s0.passes + s1.passes; totPO += s0.passesOk + s1.passesOk;
+        totY += s0.yellows + s1.yellows; totR += s0.reds + s1.reds; totSv += s0.saves + s1.saves;
+        delete mt;
+    }
+    LOGI("ORTALAMA/maç: gol %.2f şut %.1f isabet %.1f pas %.0f (%%%.0f) faul %.1f korner %.1f ofsayt %.1f sarı %.1f kırmızı %.2f kurtarış %.1f",
+         totG / (float)n, totS / (float)n, totOT / (float)n, totP / (float)n, 100.0f * totPO / std::max(1, totP), totF / (float)n, totC / (float)n, totO / (float)n, totY / (float)n, totR / (float)n, totSv / (float)n);
+}
+
+// Maç içi ekran görüntüleri (YZ-YZ), farklı kamera yakınlıkları
+static void matchShots(Offscreen* (*makeOff)(int, int), const std::string& outDir, int zoom) {
+    int W = 1280, H = 576;
+    Offscreen* off = makeOff(W, H);
+    std::vector<uint8_t> ttf, ttf2; plat::readAsset("font_display.ttf", ttf); plat::readAsset("font_ui.ttf", ttf2);
+    Renderer r; if (!r.init(7, ttf)) return;
+    ActorRenderer ar; if (!ar.init(ttf2)) return;
+    AnimLib lib; if (!lib.load(ar.asset.skel)) return;
+    auto teams = builtinTeams();
+    TeamInfo h = teams[0], a = teams[2];
+    applyKits(h, false, nullptr); applyKits(a, true, &h);
+    Match* m = new Match(); m->anim = &lib; m->skel = &ar.asset.skel;
+    m->init(&h, &a, 0, 240, 77);
+    MatchView mv; mv.init(&r, &ar); mv.setTeams(h, a);
+    CamCtl cc; cc.zoom = zoom;
+    float shots[] = {3, 12, 25, 40, 60, 80};
+    int si = 0, goalShot = 0;
+    for (int step = 0; step < 60 * 90 && si < 6; step++) {
+        m->step(nullptr);
+        cc.broadcast(*m, SIM_DT);
+        float t = step * SIM_DT;
+        bool goalNow = false;
+        for (auto& e : m->events) if (e.kind == MatchEvent::GOAL) goalNow = true;
+        if (t >= shots[si] || (goalNow && goalShot < 1)) {
+            if (goalNow) goalShot++; else si++;
+            Camera c; cc.apply(c, (float)W / H);
+            offBind(off);
+            mv.draw(*m, c, t, W, H, true);
+            std::string fn = outDir + strf("/match_z%d_%s%02d.png", zoom, goalNow ? "goal" : "t", (int)t);
+            offSave(off, fn);
+            LOGI("kare %s faz %d skor %d-%d", fn.c_str(), m->phase, m->score[0], m->score[1]);
+        }
+    }
+}
+
+// Uçtan uca arayüz akışı: menü -> takım seçimi (sahte SStats) -> maç öncesi -> maç -> duraklat -> devre -> maç sonu
+static void uiFlow(Offscreen* (*makeOff)(int, int), const std::string& outDir) {
+    int W = 1356, H = 610;
+    Offscreen* off = makeOff(W, H);
+    App app;
+    if (!app.init()) { LOGI("app init başarısız"); return; }
+    app.resize(W, H);
+    double t = 1.0;
+    float u = H / 400.0f;
+    auto run = [&](float sec) { int n = (int)(sec * 60); for (int i = 0; i < n; i++) { t += 1.0 / 60; offBind(off); app.frame(t); } };
+    auto shot = [&](const char* n) { offSave(off, outDir + "/ui_" + n + ".png"); LOGI("ekran: %s", n); };
+    auto tap = [&](float x, float y) { app.pointer(1, 0, x, y); run(0.05f); app.pointer(1, 2, x, y); run(0.05f); };
+    run(1.6f); shot("menu");
+    tap(30 * u + 130 * u, 168 * u + 18 * u); run(0.8f); shot("select");
+    float x0 = 22 * u, x1 = W - 22 * u, cw = (x1 - x0 - 60 * u) * 0.5f;
+    tap(x0 + cw - 150 * u + 64 * u, 62 * u + 168 * u - 46 * u + 15 * u); run(0.5f);
+    tap(18 * u + 100 * u, 50 * u + 30 * u + 14 * u); run(1.0f); shot("picker");
+    tap(18 * u + 230 * u + 12 * u + 60 * u, 50 * u + 26 * u); run(2.0f); shot("select_remote");
+    tap(x1 - 250 * u + 120 * u, H - 72 * u + 25 * u); run(2.5f); shot("prematch");
+    tap(W * 0.5f, H * 0.5f); run(1.5f);
+    // maç: sol başparmakla sağa yürü, sonra pas
+    app.pointer(2, 0, 120 * u, H - 100 * u); run(0.1f); app.pointer(2, 1, 170 * u, H - 100 * u); run(2.0f);
+    app.pointer(2, 2, 170 * u, H - 100 * u); run(4.0f); shot("match");
+    app.key(KEY_RIGHT, true); app.key(KEY_E, true); run(2.0f); app.key(KEY_RIGHT, false); app.key(KEY_E, false);
+    app.key(KEY_S, true); run(0.2f); app.key(KEY_S, false); run(1.0f); shot("match2");
+    app.key(KEY_ESC, true); run(0.1f); app.key(KEY_ESC, false); run(0.5f); shot("pause");
+    app.key(KEY_ESC, true); run(0.1f); app.key(KEY_ESC, false); run(30.0f); shot("match3");
+}
+
+// Maç akışı: gol + tekrar, kullanıcı duran topu, devre arası, maç sonu, antrenman
+static void uiFlow2(Offscreen* (*makeOff)(int, int), const std::string& outDir) {
+    int W = 1356, H = 610;
+    Offscreen* off = makeOff(W, H);
+    App app;
+    if (!app.init()) return;
+    app.resize(W, H);
+    double t = 1.0;
+    float u = H / 400.0f;
+    auto run = [&](float sec) { int n = (int)(sec * 60); for (int i = 0; i < n; i++) { t += 1.0 / 60; offBind(off); app.frame(t); } };
+    auto shot = [&](const char* n) { offSave(off, outDir + "/ui2_" + n + ".png"); LOGI("ekran: %s (ekran durumu %d)", n, (int)app.debugScreen()); };
+    auto tap = [&](float x, float y) { app.pointer(1, 0, x, y); run(0.05f); app.pointer(1, 2, x, y); run(0.05f); };
+    run(0.5f);
+    tap(30 * u + 130 * u, 168 * u + 18 * u); run(0.4f);           // hızlı maç
+    float x1 = W - 22 * u;
+    tap(x1 - 250 * u + 120 * u, H - 72 * u + 25 * u); run(1.0f);  // maça başla
+    tap(W * 0.5f, H * 0.5f); run(1.0f);                            // girişi geç
+    app.debugFastForward(25); run(0.5f); shot("play");
+    app.debugGoal(0); run(1.2f); shot("goal");
+    run(2.6f); shot("replay");
+    tap(W * 0.5f, H * 0.4f); run(0.5f);
+    // kullanıcı takımının duran topu
+    Match* m = app.debugMatch();
+    for (int i = 0; i < 400 && m; i++) {
+        app.debugFastForward(1.0f);
+        if (m->phase == PH_SETPIECE && m->taker >= 0 && m->pl[m->taker].team == m->userTeam && m->restart != RS_KICKOFF) break;
+    }
+    run(2.0f); shot("setpiece");
+    app.key(KEY_S, true); run(0.15f); app.key(KEY_S, false); run(1.5f); shot("setpiece_after");
+    // devre arası
+    m = app.debugMatch();
+    if (m) { m->gameSec = 2700 + m->addedTime - 1; }
+    for (int i = 0; i < 60 && app.debugScreen() == SC_MATCH; i++) { app.debugFastForward(1.0f); run(0.05f); }
+    run(2.0f); shot("halftime");
+    tap(W * 0.5f, H - 58 * u + 20 * u); run(1.0f);
+    m = app.debugMatch();
+    if (m) { m->gameSec = 5400 + m->addedTime - 1; }
+    for (int i = 0; i < 60 && app.debugScreen() == SC_MATCH; i++) { app.debugFastForward(1.0f); run(0.05f); }
+    run(2.5f); shot("fulltime");
+    tap(W * 0.5f + 10 * u + 100 * u, H - 58 * u + 20 * u); run(1.0f);  // ana menü
+    tap(30 * u + 130 * u, 168 * u + 44 * u + 18 * u); run(2.0f);       // antrenman
+    app.debugFastForward(3); run(1.0f); shot("training");
+}
+
+int runDesktopTests(int argc, char** argv, Offscreen* (*makeOff)(int, int)) {
+    std::string cmd = argc > 1 ? argv[1] : "stadium";
+    std::string out = argc > 2 ? argv[2] : "out";
+    if (cmd == "stadium") shotStadium(makeOff, out);
+    if (cmd == "players") shotPlayers(makeOff, out);
+    if (cmd == "anims") shotAnims(makeOff, out);
+    if (cmd == "match") matchShots(makeOff, out, argc > 3 ? atoi(argv[3]) : 1);
+    if (cmd == "ui") uiFlow(makeOff, out);
+    if (cmd == "ui2") uiFlow2(makeOff, out);
+    if (cmd == "sim") simMatches(argc > 2 ? atoi(argv[2]) : 4, argc > 3 ? (float)atof(argv[3]) : 300.0f);
+    return 0;
+}

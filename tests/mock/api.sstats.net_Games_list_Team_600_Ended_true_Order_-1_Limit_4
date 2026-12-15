@@ -1,0 +1,1 @@
+{"status": "OK", "data": [{"id": 9500, "homeTeam": {"id": 600, "name": "Galata Kırmızı", "logoUrl": "https://media.mock/logos/600.png", "country": {"code": "TR", "name": "Turkey"}}, "awayTeam": {"id": 601, "name": "Fener Sarı", "logoUrl": "https://media.mock/logos/601.png", "country": {"code": "TR", "name": "Turkey"}}}]}
